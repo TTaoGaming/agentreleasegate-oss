@@ -10,6 +10,10 @@ to use any of it.
 
 ## What's here
 
+- **[`why-this-exists.md`](why-this-exists.md)** — the founder origin
+  story (June 2025, an agent corrupted a real repo and reported success)
+  plus a cited log of similar real-world incidents. No fabrication — a
+  product whose job is catching fake evidence can't cite fake evidence.
 - **[`reward-hacking-field-guide.md`](reward-hacking-field-guide.md)** — the
   7 reward-hacking patterns we see most often in real agent incidents
   (fake-green, self-grading, stub-as-gate, destructive-cheapest-path,
