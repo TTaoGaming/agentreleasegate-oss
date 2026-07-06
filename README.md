@@ -1,6 +1,6 @@
 # AgentReleaseGate — open resources
 
-[AgentReleaseGate](https://agentreleasegate.pages.dev) runs pre-release
+[AgentReleaseGate](https://agentreleasegate.com) runs pre-release
 adversarial audits for AI agents: reward-hacking, eval-gaming, and
 false-green results — the failures internal evals structurally miss,
 because the same team usually builds and grades them.
@@ -47,7 +47,7 @@ opa eval -d common_reward_hacking_checks.rego -i your_claim.json "data.reward_ha
 ## Talk to us
 
 Free one-page teardown, public-info only, no system access required:
-**hello@agentreleasegate.com** · [agentreleasegate.pages.dev](https://agentreleasegate.pages.dev)
+**hello@agentreleasegate.com** · [agentreleasegate.com](https://agentreleasegate.com)
 
 ## License
 
