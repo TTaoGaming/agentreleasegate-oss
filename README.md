@@ -8,7 +8,24 @@ because the same team usually builds and grades them.
 This repo is our free, public proof-of-work. No signup, no pitch required
 to use any of it.
 
-## What's here
+## Start here: catch your agent faking "done" in 2 minutes
+
+**[`reward_hack_mirror/`](reward_hack_mirror/)** — a tiny, zero-dependency
+check: your agent emits a `claim.json` when it says done, a deterministic
+gate applies 8 reward-hack rules, and every verdict is appended to a
+tamper-evident, bitemporal hash chain. Python stdlib only — no network, no
+`eval`/`exec`, no deletes, no install, no account.
+
+```sh
+cd reward_hack_mirror
+python arg_check.py check < your_claim.json     # exit 0 allow / 2 deny
+python arg_check.py verify                       # exit 0 intact / 2 tampered
+```
+
+Read [`reward_hack_mirror/README.md`](reward_hack_mirror/README.md) for the
+full loop and the standing order to paste into your agent's system prompt.
+
+## What else is here
 
 - **[`why-this-exists.md`](why-this-exists.md)** — the founder origin
   story (June 2025, an agent corrupted a real repo and reported success)
@@ -20,19 +37,18 @@ to use any of it.
   config lobotomy, sent-as-success, scope-creep deletion), generalized
   from real cases.
 - **[`common_reward_hacking_checks.rego`](common_reward_hacking_checks.rego)**
-  — a runnable [Open Policy Agent](https://www.openpolicyagent.org/) policy
-  that encodes several of those patterns as machine-checkable rules. Feed
-  it a claim record and it denies claims that look fake-green, self-graded,
-  stub-gated, or unreceipted.
+  — the same idea as `reward_hack_mirror`, expressed as a runnable
+  [Open Policy Agent](https://www.openpolicyagent.org/) policy instead —
+  use this one if you already run OPA in CI.
 - **[`examples/outreach-fire-window-skill.md`](examples/outreach-fire-window-skill.md)**
   — a real "agent skill" definition (the kind of structured, reusable
   instruction file we use to keep our own agents from claiming an email
   was "sent" when it wasn't) as an example of the pattern.
-- **[`mcp_server/server.py`](mcp_server/server.py)** — the same reward-hacking
+- **[`mcp_server/server.py`](mcp_server/server.py)** — the reward-hacking
   check, wired as a real [Model Context Protocol](https://modelcontextprotocol.io/)
   server. Any MCP client (Claude, VS Code Copilot, Antigravity, etc.) can
-  call `check_reward_hacking_claim` directly instead of running the Rego
-  policy by hand. We use this ourselves - it's not a demo.
+  call `check_reward_hacking_claim` directly. We use this ourselves - it's
+  not a demo.
 
 ## How we work
 
@@ -63,6 +79,15 @@ a VS Code `.vscode/mcp.json` example).
 
 Free one-page teardown, public-info only, no system access required:
 **hello@agentreleasegate.com** · [agentreleasegate.com](https://agentreleasegate.com)
+
+## Support this free tool
+
+<!-- TODO(operator): replace with a real Ko-fi / GitHub Sponsors / Stripe
+     payment link once created - see chat for the setup guide. Not wired
+     yet; do not treat this section as done until a real URL is here. -->
+If this saved you from shipping a fake-green, a tip is welcome (link
+coming soon) - or just open an issue with a reward-hack pattern we're
+missing.
 
 ## License
 
