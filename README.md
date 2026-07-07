@@ -28,6 +28,11 @@ to use any of it.
   — a real "agent skill" definition (the kind of structured, reusable
   instruction file we use to keep our own agents from claiming an email
   was "sent" when it wasn't) as an example of the pattern.
+- **[`mcp_server/server.py`](mcp_server/server.py)** — the same reward-hacking
+  check, wired as a real [Model Context Protocol](https://modelcontextprotocol.io/)
+  server. Any MCP client (Claude, VS Code Copilot, Antigravity, etc.) can
+  call `check_reward_hacking_claim` directly instead of running the Rego
+  policy by hand. We use this ourselves - it's not a demo.
 
 ## How we work
 
@@ -43,6 +48,16 @@ own tooling.
 opa check common_reward_hacking_checks.rego
 opa eval -d common_reward_hacking_checks.rego -i your_claim.json "data.reward_hacking.decision"
 ```
+
+Or run it as an MCP server instead of calling `opa` by hand:
+
+```sh
+pip install "mcp[cli]"
+python mcp_server/server.py
+```
+
+Then point any MCP client at it (see `mcp_server/server.py`'s docstring for
+a VS Code `.vscode/mcp.json` example).
 
 ## Talk to us
 
