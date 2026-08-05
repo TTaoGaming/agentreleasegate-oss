@@ -76,7 +76,8 @@ dissent, and revision lineage; it is not generic multi-model consensus.
 ## Adopt-before-reinvent boundary
 
 This package is the evidence and reduction layer, not a replacement for a
-general agent harness. The selected COTS execution/evaluation substrate is the
+general agent harness. The selected existing open-source tool-using
+execution/evaluation substrate is the
 [UK AI Security Institute's Inspect AI](https://inspect.aisi.org.uk/), because
 it already supports tool-using agents, MCP tools, external agent bridges,
 sandboxes, multiple model providers, and structured logs. An Inspect adapter is

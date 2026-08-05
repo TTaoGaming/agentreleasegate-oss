@@ -48,7 +48,7 @@ single-request dispatch, deterministic reduction, revision, and replay.
 
 The package exposes `arg-quorum-mcp` for offline control and
 `arg-quorum-openrouter-mcp` for the separate effectful boundary. The selected
-COTS tool-using execution/evaluation substrate is
+existing open-source tool-using execution/evaluation substrate is
 [Inspect AI](https://inspect.aisi.org.uk/); that adapter is roadmap work, not a
 shipped v0.1 claim.
 
