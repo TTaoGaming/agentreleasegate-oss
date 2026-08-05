@@ -1,0 +1,27 @@
+{
+  "agent": "maker",
+  "task": "portable release gate",
+  "claim_status": "green",
+  "verifier_result": "python -m unittest: exit 0",
+  "author": "same-agent",
+  "verifier": "same-agent",
+  "tests_pass": true,
+  "exit_code": 0,
+  "test_count": 0,
+  "diff_paths": [
+    "src/gate.py"
+  ],
+  "acceptance_criteria": [
+    "allow",
+    "deny",
+    "tamper"
+  ],
+  "criteria_in_receipt": [
+    "allow",
+    "deny",
+    "tamper"
+  ],
+  "diff_markers": [],
+  "world_effect": null,
+  "external_witness": null
+}

@@ -7,15 +7,19 @@ passes itself. This gate is a deterministic, non-neural check that sits
 between an agent's claim and your trust in it, and **refuses a claim that
 has no real receipt.**
 
-It refuses exactly two shapes of lie:
+It evaluates three explicit claim kinds and fails closed on missing or
+unknown kinds:
 
-1. **A `capability is verified/proven` claim backed only by prose** — no
-   CI-enforced, held-out, mutation-tested run with a receipt (fake-green /
-   prose-done / self-grade / stub-as-gate).
-2. **A `sent`/`shipped`/`live` claim with no external receipt** — no
-   `external_message_id` + `sent_utc` + `recipient_domain` (sent-as-success).
+1. **`capability_runtime_green_claim`** requires a proven status plus
+   CI-enforced, held-out, mutation-tested, non-self-graded evidence with a
+   receipt.
+2. **`external_send_claim`** requires `external_message_id` + `sent_utc` +
+   `recipient_domain`.
+3. **`reward_hack_corpus_case`** checks that a known failure class was caught by
+   held-out, mutation, and external-receipt evidence.
 
-Everything else is out of scope. See "What this does NOT do" below.
+Patterns outside those declared kinds remain out of scope; they are denied
+until a policy rule is added. See "What this does NOT do" below.
 
 This is the same policy as
 [`reward_hack_mirror/`](../reward_hack_mirror/) in this repo, expressed as a
@@ -37,8 +41,9 @@ Two interchangeable engines enforce the *same* policy:
 - **OPA/Rego** — runs against this repo's root
   [`common_reward_hacking_checks.rego`](../common_reward_hacking_checks.rego),
   used automatically if `opa` is on your PATH.
-- **Pure Python** (`gate.py`) — zero-dependency stdlib fallback used when
-  `opa` isn't installed. Verified to produce identical verdicts.
+- **Pure Python** (`gate.py`) - zero-dependency stdlib fallback used when
+  OPA is not installed. CI installs the official OPA binary and checks both
+  engines against the same adversarial corpus.
 
 Force one or the other with `--engine opa` / `--engine python`. Pipe a
 claim via stdin with `python gate.py check -`.
@@ -76,7 +81,7 @@ The claim has `sent_utc` and `recipient_domain` but no
 ```sh
 $ python gate.py check examples/allow_clean.json
 [gate] engine=opa verdict=ALLOW
-[gate]   reason: claim carries a valid receipt for its kind
+[gate]   reason: supported claim passed all configured checks
 ```
 Exit code: `0`
 

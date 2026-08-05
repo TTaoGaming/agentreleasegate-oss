@@ -8,11 +8,24 @@ Your agent grading its own work is the exact false-green conflict this catches. 
 ## Setup (minutes)
 1. Drop `arg_check.py` and `SKILL.md` into your repo (e.g. `tools/`).
 2. Paste the standing order from `SKILL.md` into your agent's system prompt / rules — so it emits a `claim.json` and runs the gate before ever saying "done".
-3. Run the gate:
+3. Run the gate.
+
+   PowerShell:
+
+   ```powershell
+   Get-Content examples\allow.json | python arg_check.py check
+   python arg_check.py verify
    ```
-   python arg_check.py check < claim.json     # exit 0 = allow, 2 = deny (blocks "done")
-   python arg_check.py verify                  # exit 0 = chain intact, 2 = tampered
+
+   macOS/Linux:
+
+   ```sh
+   python arg_check.py check < examples/allow.json
+   python arg_check.py verify
    ```
+
+   `check` exits `0` for ALLOW or `2` for DENY; `verify` exits `0` for an
+   intact chain or `2` for tampering.
 4. (Optional) Sign the chain: `export ARG_HMAC_KEY=...` — then only your key can produce valid rows.
 5. (Recommended) Wire the `check` into pre-commit or CI so a denied claim can't merge.
 

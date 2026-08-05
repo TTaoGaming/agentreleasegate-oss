@@ -1,0 +1,24 @@
+<pl-question-panel>
+  <p>A fictional training plan specifies equal-duration phases for every repetition.</p>
+  <p>
+    The plan has {{params.rounds}} rounds of {{params.reps}} repetitions.
+    Each repetition uses {{params.eccentric_s}} seconds for one phase,
+    {{params.pause_s}} seconds for a pause, and {{params.concentric_s}}
+    seconds for the return phase.
+  </p>
+  <p>Exclude rest between repetitions and rounds. Calculate the total programmed movement time across all rounds, in seconds.</p>
+  <p><small>Synthetic arithmetic exercise only; not training, medical, or clinical advice.</small></p>
+</pl-question-panel>
+
+<pl-number-input
+  answers-name="total_tut_s"
+  comparison="sigfig"
+  digits="3"
+  label="Total programmed movement time"
+  suffix="$\mathrm{s}$"
+  aria-label="Total programmed movement time in seconds"
+></pl-number-input>
+
+<pl-answer-panel>
+  <p>Multiply rounds by repetitions and by the sum of the three phase durations.</p>
+</pl-answer-panel>

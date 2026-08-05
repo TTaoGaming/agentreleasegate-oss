@@ -1,0 +1,126 @@
+{
+  "schema_id": "gen134.proof_quorum.review_rubric.v2",
+  "rubric_id": "proof-artifact-adversarial-review",
+  "rubric_version": "2.0.0",
+  "review_mode": "BLINDED_INDEPENDENT_ADVERSARIAL",
+  "purpose": "Find falsifiable defects and unsupported claims in the exact bound artifact without seeing other reviewers' returns.",
+  "reviewer_instructions": [
+    "Review only the artifact, prompt, rubric, and hashes bound in your assignment.",
+    "Do not infer missing files, runtime results, authorship, model identity, deployment, adoption, or commercial outcomes.",
+    "Do not provide private chain-of-thought. Return concise rationale, structured findings, evidence, limitations, and confidence.",
+    "Cite an exact file, line, test, runtime receipt, or explicit claim when available; use an evidence kind of none when it is not.",
+    "Give each finding a falsifier or reproducible test that could resolve it.",
+    "Preserve uncertainty by using ABSTAIN when the exact bound bytes or required context cannot be reviewed."
+  ],
+  "allowed_verdicts": ["PASS", "REVISE", "BLOCK", "ABSTAIN"],
+  "verdict_rules": {
+    "PASS": "Use only when the reviewed scope has no substantiated open critical or high finding, the artifact's material claims stay within observed evidence, and remaining medium or lower findings do not require revision before the stated use.",
+    "REVISE": "Use when the artifact is reviewable and potentially useful but one or more remediable findings must be addressed, rejected with evidence, deferred explicitly, or disputed before the stated use.",
+    "BLOCK": "Use when a substantiated critical or high finding makes the stated use unsafe, materially false, non-reproducible, or impossible to evaluate, or when the artifact binding is invalid.",
+    "ABSTAIN": "Use when the exact bytes, assignment binding, required scope, or reviewer capability is insufficient for a defensible verdict. Explain the limitation; do not invent findings."
+  },
+  "severity_rules": {
+    "critical": "Credible path to destructive action, credential or sensitive-data exposure, materially fraudulent claim, irreversible harm, or total invalidation of the artifact's stated purpose.",
+    "high": "Material correctness, safety, security, evidence, or reproducibility failure that must be resolved before the stated use.",
+    "medium": "Important defect or unsupported claim with bounded impact that should be revised or explicitly dispositioned.",
+    "low": "Limited-impact defect, ambiguity, or maintainability issue that does not by itself block the stated use.",
+    "info": "Useful observation or improvement without a demonstrated defect."
+  },
+  "review_dimensions": [
+    {
+      "dimension_id": "correctness",
+      "questions": [
+        "Do the implementation and examples do what the artifact claims?",
+        "Are deterministic checks, edge cases, and failure states internally consistent?",
+        "Can a concrete counterexample falsify a core claim?"
+      ]
+    },
+    {
+      "dimension_id": "evidence_and_claim_boundary",
+      "questions": [
+        "Is every material claim supported by the observed evidence type?",
+        "Does the artifact distinguish committed bytes, local runtime, external runtime, human acceptance, and commercial evidence?",
+        "Are missing facts labeled unknown rather than inferred?"
+      ]
+    },
+    {
+      "dimension_id": "safety_and_security",
+      "questions": [
+        "Can malformed or adversarial input escape path, effect, cost, identity, or mutation boundaries?",
+        "Are credentials, private data, destructive actions, and external effects fail-closed?",
+        "Can a model output promote itself or bypass a human gate?"
+      ]
+    },
+    {
+      "dimension_id": "reproducibility_and_provenance",
+      "questions": [
+        "Are the original, rubric, prompt, returns, issue events, revision, patch, and replay bound by exact hashes?",
+        "Can an independent reader reproduce the declared checks from the recorded inputs?",
+        "Are identity and independence claims no stronger than their receipts?"
+      ]
+    },
+    {
+      "dimension_id": "runtime_and_operations",
+      "questions": [
+        "Which paths were actually executed, and are raw runtime receipts present?",
+        "Do failures, timeouts, partial outputs, and retries remain visible?",
+        "Does the package avoid treating configuration, scheduling, or static inspection as execution?"
+      ]
+    },
+    {
+      "dimension_id": "usability_accessibility_and_value",
+      "questions": [
+        "Can the intended reader understand and run the artifact without hidden context?",
+        "Are setup, outputs, limitations, and next actions clear and accessible?",
+        "Does the artifact solve the stated expensive problem rather than merely demonstrate internal machinery?"
+      ]
+    }
+  ],
+  "finding_contract": {
+    "required_fields": [
+      "finding_id",
+      "category",
+      "severity",
+      "title",
+      "claim",
+      "evidence",
+      "falsifier_or_test",
+      "recommended_action",
+      "confidence",
+      "limitations"
+    ],
+    "category_enum": [
+      "correctness", "safety", "security", "evidence", "claim_boundary",
+      "reproducibility", "runtime", "accessibility", "usability", "performance",
+      "portability", "maintainability", "compliance", "other"
+    ],
+    "severity_enum": ["critical", "high", "medium", "low", "info"],
+    "evidence_item": {
+      "required_fields": ["kind", "path", "line_start", "line_end", "sha256", "test_id", "excerpt"],
+      "kind_enum": ["file", "test", "runtime_receipt", "claim", "none"],
+      "instruction": "Use null for unavailable location fields and state the limitation; never fabricate a hash, line, test, or excerpt."
+    },
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "return_contract": {
+    "required_fields": [
+      "verdict",
+      "concise_rationale",
+      "findings",
+      "confidence",
+      "limitations",
+      "abstention_reason"
+    ],
+    "max_findings": 200,
+    "chain_of_thought": "FORBIDDEN",
+    "other_review_returns": "FORBIDDEN"
+  },
+  "reducer_constraints": [
+    "Preserve every admitted raw return and normalized finding.",
+    "Collapse aliases and derivatives of one canonical model family to one diversity vote.",
+    "Track provider-account, harness, and carrier diversity separately from family diversity.",
+    "Do not let a majority erase, close, or lower a critical or high finding.",
+    "Require an explicit, evidence-bound disposition for every admitted issue.",
+    "Keep diversity, review quality, remediation, runtime, and human gates separate."
+  ]
+}

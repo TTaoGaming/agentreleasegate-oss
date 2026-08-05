@@ -1,0 +1,98 @@
+name: quorum-ci
+
+on:
+  push:
+    paths:
+      - "quorum/**"
+      - "examples/prairielearn_question_release_gate/**"
+      - "claim_gate/**"
+      - "reward_hack_mirror/**"
+      - "common_reward_hacking_checks.rego"
+      - ".gitattributes"
+      - ".github/workflows/quorum-ci.yml"
+  pull_request:
+    paths:
+      - "quorum/**"
+      - "examples/prairielearn_question_release_gate/**"
+      - "claim_gate/**"
+      - "reward_hack_mirror/**"
+      - "common_reward_hacking_checks.rego"
+      - ".gitattributes"
+      - ".github/workflows/quorum-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: quorum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: quorum/pyproject.toml
+      - name: Install package and MCP boundary
+        run: python -m pip install -e ".[mcp]"
+      - name: Run local and stdio tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Run zero-network demo
+        run: arg-quorum demo --output ./ci-demo
+      - name: Verify generated case and reports
+        run: arg-quorum verify-report ./ci-demo/case/reports
+
+  prairielearn-proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: examples/prairielearn_question_release_gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run the fail-closed local proof suite
+        run: python -B run_checks.py
+      - name: Verify the committed exact-byte receipt
+        run: python -B run_checks.py --verify-receipt
+
+  claim-gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install official OPA CLI
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - name: Validate Rego policy
+        run: opa check common_reward_hacking_checks.rego
+      - name: Run Python and OPA parity tests
+        run: python -B -m unittest discover -s claim_gate/tests -v
+      - name: Run Windows-portable mirror regression tests
+        run: python -B -m unittest discover -s reward_hack_mirror/tests -v
+      - name: Run copy-paste quickstart
+        run: python -B claim_gate/gate.py check claim_gate/examples/allow_clean.json --engine python

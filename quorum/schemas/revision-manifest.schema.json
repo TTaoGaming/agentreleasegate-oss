@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/revision-manifest.schema.json",
+  "title": "Gen134 Proof Quorum Revision Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "run_id",
+    "revision_id",
+    "created_at_utc",
+    "bindings",
+    "revised_artifact",
+    "delta",
+    "issue_dispositions",
+    "completeness",
+    "author",
+    "claims_not_upgraded",
+    "evidence_ceiling",
+    "stamp"
+  ],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.revision_manifest.v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "revision_id": {"$ref": "#/$defs/id"},
+    "created_at_utc": {"$ref": "#/$defs/utc"},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_artifact_manifest_sha256",
+        "original_artifact_content_sha256",
+        "quorum_receipt_sha256",
+        "issue_ledger_sha256"
+      ],
+      "properties": {
+        "original_artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "original_artifact_content_sha256": {"$ref": "#/$defs/sha256"},
+        "quorum_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "issue_ledger_sha256": {"$ref": "#/$defs/sha256"},
+        "review_evidence_generation": {"enum": ["v1", "v2"]},
+        "quorum_receipt_path": {"$ref": "#/$defs/relative_path"},
+        "issue_ledger_path": {"$ref": "#/$defs/relative_path"}
+      }
+    },
+    "revised_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "artifact_version", "artifact_manifest_sha256", "artifact_content_sha256"],
+      "properties": {
+        "artifact_id": {"$ref": "#/$defs/id"},
+        "artifact_version": {"type": "string", "pattern": "^v[1-9][0-9]*(?:\\.[0-9]+){0,2}$"},
+        "artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_content_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "path", "sha256", "changed_paths", "summary"],
+      "properties": {
+        "format": {"enum": ["unified_diff", "json_patch", "manifest_delta"]},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "changed_paths": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/relative_path"}
+        },
+        "summary": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "issue_dispositions": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/issue_disposition"}
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_issue_count", "addressed_count", "rejected_with_rationale_count",
+        "deferred_count", "not_applicable_count", "unresolved_count",
+        "required_issue_ids", "unresolved_issue_ids"
+      ],
+      "properties": {
+        "required_issue_count": {"type": "integer", "minimum": 0},
+        "addressed_count": {"type": "integer", "minimum": 0},
+        "rejected_with_rationale_count": {"type": "integer", "minimum": 0},
+        "deferred_count": {"type": "integer", "minimum": 0},
+        "not_applicable_count": {"type": "integer", "minimum": 0},
+        "disputed_count": {"type": "integer", "minimum": 0},
+        "risk_accepted_count": {"type": "integer", "minimum": 0},
+        "unresolved_count": {"type": "integer", "minimum": 0},
+        "required_issue_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "unresolved_issue_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor_id", "actor_kind", "identity_mode"],
+      "properties": {
+        "actor_id": {"$ref": "#/$defs/key"},
+        "actor_kind": {"enum": ["human_operator", "agent_assistant", "mixed"]},
+        "identity_mode": {"enum": ["operator_attested", "harness_observed", "self_reported", "unknown"]}
+      }
+    },
+    "claims_not_upgraded": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    },
+    "evidence_ceiling": {"enum": ["REVISION_BYTES_ONLY", "LOCAL_REMEDIATION_CANDIDATE", "AWAITING_REPLAY"]},
+    "stamp": {"$ref": "#/$defs/stamp"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000\\\\]+$"
+    },
+    "issue_disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id", "issue_signature_sha256", "disposition", "rationale",
+        "changed_paths", "verification_test_ids"
+      ],
+      "properties": {
+        "issue_id": {"$ref": "#/$defs/id"},
+        "issue_signature_sha256": {"$ref": "#/$defs/sha256"},
+        "disposition": {"enum": ["ADDRESSED", "REJECTED_WITH_RATIONALE", "DEFERRED", "NOT_APPLICABLE", "DISPUTED", "RISK_ACCEPTED"]},
+        "rationale": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "changed_paths": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/relative_path"}},
+        "verification_test_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"disposition": {"const": "ADDRESSED"}}, "required": ["disposition"]},
+          "then": {
+            "properties": {
+              "changed_paths": {"minItems": 1},
+              "verification_test_ids": {"minItems": 1}
+            }
+          }
+        }
+      ]
+    },
+    "stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "canonicalization", "payload_sha256", "cryptographic_signature"],
+      "properties": {
+        "method": {"const": "sha256_content_address"},
+        "canonicalization": {"const": "rfc8785-jcs"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "cryptographic_signature": {"type": "null"}
+      }
+    }
+  }
+}

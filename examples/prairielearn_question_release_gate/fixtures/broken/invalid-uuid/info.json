@@ -1,0 +1,7 @@
+{
+  "uuid": "not-a-uuid",
+  "title": "Broken UUID fixture",
+  "topic": "Testing",
+  "tags": ["synthetic"],
+  "type": "v3"
+}

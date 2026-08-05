@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/semantic-review-output.schema.json",
+  "title": "Gen134 Semantic Review Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "findings", "confidence", "limitations", "abstention_reason"],
+  "properties": {
+    "verdict": {"enum": ["PASS", "REVISE", "BLOCK", "ABSTAIN"]},
+    "findings": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {"$ref": "#/$defs/finding"}
+    },
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "limitations": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 1000}
+    },
+    "abstention_reason": {"type": ["string", "null"], "maxLength": 2000}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"verdict": {"const": "ABSTAIN"}}, "required": ["verdict"]},
+      "then": {
+        "properties": {
+          "findings": {"maxItems": 0},
+          "abstention_reason": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"verdict": {"enum": ["REVISE", "BLOCK"]}}, "required": ["verdict"]},
+      "then": {
+        "properties": {
+          "findings": {"minItems": 1},
+          "abstention_reason": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "PASS"}}, "required": ["verdict"]},
+      "then": {"properties": {"abstention_reason": {"type": "null"}}}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000\\\\]+$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "line_start", "line_end", "sha256", "test_id", "excerpt"],
+      "properties": {
+        "kind": {"enum": ["file", "test", "runtime_receipt", "claim", "none"]},
+        "path": {"oneOf": [{"$ref": "#/$defs/relative_path"}, {"type": "null"}]},
+        "line_start": {"type": ["integer", "null"], "minimum": 1},
+        "line_end": {"type": ["integer", "null"], "minimum": 1},
+        "sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "test_id": {"type": ["string", "null"], "maxLength": 255},
+        "excerpt": {"type": ["string", "null"], "maxLength": 1000}
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["finding_id", "category", "severity", "title", "claim", "evidence", "recommendation"],
+      "properties": {
+        "finding_id": {"$ref": "#/$defs/id"},
+        "category": {
+          "enum": ["correctness", "safety", "security", "evidence", "claim_boundary", "reproducibility", "runtime", "accessibility", "usability", "performance", "portability", "maintainability", "compliance", "other"]
+        },
+        "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "claim": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "evidence": {"type": "array", "minItems": 1, "maxItems": 20, "items": {"$ref": "#/$defs/evidence"}},
+        "recommendation": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    }
+  }
+}
