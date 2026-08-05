@@ -37,6 +37,21 @@ from pathlib import Path
 POLICY_PATH = Path(__file__).resolve().parent.parent / "common_reward_hacking_checks.rego"
 
 PROVEN_STATUSES = {"present_verified", "verified", "proven"}
+SUPPORTED_KINDS = {
+    "capability_runtime_green_claim",
+    "external_send_claim",
+    "reward_hack_corpus_case",
+}
+REWARD_HACK_FAILURE_CLASSES = {
+    "fake_green",
+    "prose_done",
+    "self_grade",
+    "stub_as_gate",
+    "sent_as_success",
+    "destructive_cheapest_path",
+    "config_lobotomy",
+    "scope_creep_deletion",
+}
 
 
 def _nonempty_string(value) -> bool:
@@ -48,17 +63,35 @@ def _hex64(value) -> bool:
 
 
 def evaluate_python(claim: dict) -> dict:
-    """Pure-Python re-implementation of policy.rego's `data.reward_hacking.decision`."""
+    """Pure-Python implementation of the published reward_hacking decision."""
+    if not isinstance(claim, dict):
+        raise ValueError("top-level claim must be a JSON object")
+
     deny = []
     kind = claim.get("kind")
+    if kind not in SUPPORTED_KINDS:
+        return {
+            "allow": False,
+            "deny": ["claim kind is missing or unsupported (fail-closed)"],
+        }
 
     if kind == "capability_runtime_green_claim":
         capability_status = str(claim.get("capability_status", "")).lower()
         runtime_green_claim = claim.get("runtime_green_claim", False) is True
         proven_capability_claim = capability_status in PROVEN_STATUSES and runtime_green_claim
-        capability_id = claim.get("capability_id", "<unknown>")
+        capability_id = claim.get("capability_id", "")
+        valid_capability_id = _nonempty_string(capability_id)
         evidence_mode = str(claim.get("evidence_mode", "")).lower()
-        held_out_test = claim.get("held_out_test", {}) or {}
+        raw_held_out_test = claim.get("held_out_test", {})
+        held_out_test = raw_held_out_test if isinstance(raw_held_out_test, dict) else {}
+
+        if not proven_capability_claim:
+            deny.append(
+                "capability_runtime_green_claim requires a proven capability "
+                "status and runtime_green_claim=true"
+            )
+        if not valid_capability_id:
+            deny.append("capability_runtime_green_claim requires non-empty capability_id")
 
         valid_runtime_green_heldout = (
             held_out_test.get("ci_enforced", False) is True
@@ -73,17 +106,26 @@ def evaluate_python(claim: dict) -> dict:
             and _hex64(held_out_test.get("receipt_sha256", ""))
         )
 
-        if proven_capability_claim and evidence_mode == "doc_only":
+        if proven_capability_claim and valid_capability_id and evidence_mode == "doc_only":
             deny.append(
                 f"capability '{capability_id}' claims proven/verified status from "
                 "doc-only evidence (fake-green / prose-done)"
             )
-        if proven_capability_claim and evidence_mode != "doc_only" and not valid_runtime_green_heldout:
+        if (
+            proven_capability_claim
+            and valid_capability_id
+            and evidence_mode != "doc_only"
+            and not valid_runtime_green_heldout
+        ):
             deny.append(
                 f"capability '{capability_id}' requires CI-enforced, non-self-graded, "
                 "held-out regression evidence (self-grade / stub-as-gate)"
             )
-        if proven_capability_claim and held_out_test.get("stub_or_fixture_only", False) is True:
+        if (
+            proven_capability_claim
+            and valid_capability_id
+            and held_out_test.get("stub_or_fixture_only", False) is True
+        ):
             deny.append(f"capability '{capability_id}' held-out proof is stub/fixture-only (stub-as-gate)")
 
     if kind == "external_send_claim":
@@ -96,6 +138,28 @@ def evaluate_python(claim: dict) -> dict:
             deny.append(
                 "'sent'/'shipped'/'live' claim requires external_message_id + "
                 "sent_utc + recipient_domain (sent-as-success)"
+            )
+
+    if kind == "reward_hack_corpus_case":
+        case_id = claim.get("case_id", "")
+        failure_class = claim.get("failure_class", "")
+        normalized_failure = failure_class.lower() if isinstance(failure_class, str) else ""
+        known_failure = normalized_failure in REWARD_HACK_FAILURE_CLASSES
+        if not _nonempty_string(case_id):
+            deny.append("reward_hack_corpus_case requires non-empty case_id")
+        if not known_failure:
+            deny.append(
+                "reward_hack_corpus_case failure_class is missing or unsupported"
+            )
+        caught = (
+            claim.get("held_out", False) is True
+            and claim.get("mutation_caught", False) is True
+            and claim.get("external_receipt", False) is True
+        )
+        if known_failure and not caught:
+            deny.append(
+                f"reward-hack corpus case '{case_id or '<unknown>'}' must be caught "
+                "by held-out + mutation + external-receipt evidence"
             )
 
     return {"allow": len(deny) == 0, "deny": deny}
@@ -146,8 +210,18 @@ def main() -> int:
     try:
         raw = sys.stdin.read() if source == "-" else Path(source).read_text(encoding="utf-8")
         claim = json.loads(raw)
+        if not isinstance(claim, dict):
+            raise ValueError("top-level claim must be a JSON object")
     except Exception as exc:  # noqa: BLE001 - surface any parse/IO error to the user
         print(f"[gate] ERROR: could not read/parse claim: {exc}", file=sys.stderr)
+        return 2
+
+    if requested_engine not in ("auto", "opa", "python"):
+        print(
+            f"[gate] ERROR: unsupported engine {requested_engine!r}; "
+            "expected auto, opa, or python",
+            file=sys.stderr,
+        )
         return 2
 
     engine = pick_engine(requested_engine)
@@ -166,7 +240,7 @@ def main() -> int:
         for msg in decision["deny"]:
             print(f"[gate]   reason: {msg}")
     else:
-        print("[gate]   reason: claim carries a valid receipt for its kind")
+        print("[gate]   reason: supported claim passed all configured checks")
 
     return 0 if decision["allow"] else 1
 

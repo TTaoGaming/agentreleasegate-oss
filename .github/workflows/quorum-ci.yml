@@ -5,11 +5,19 @@ on:
     paths:
       - "quorum/**"
       - "examples/prairielearn_question_release_gate/**"
+      - "claim_gate/**"
+      - "reward_hack_mirror/**"
+      - "common_reward_hacking_checks.rego"
+      - ".gitattributes"
       - ".github/workflows/quorum-ci.yml"
   pull_request:
     paths:
       - "quorum/**"
       - "examples/prairielearn_question_release_gate/**"
+      - "claim_gate/**"
+      - "reward_hack_mirror/**"
+      - "common_reward_hacking_checks.rego"
+      - ".gitattributes"
       - ".github/workflows/quorum-ci.yml"
   workflow_dispatch:
 
@@ -64,3 +72,27 @@ jobs:
         run: python -B run_checks.py
       - name: Verify the committed exact-byte receipt
         run: python -B run_checks.py --verify-receipt
+
+  claim-gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install official OPA CLI
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+      - name: Validate Rego policy
+        run: opa check common_reward_hacking_checks.rego
+      - name: Run Python and OPA parity tests
+        run: python -B -m unittest discover -s claim_gate/tests -v
+      - name: Run Windows-portable mirror regression tests
+        run: python -B -m unittest discover -s reward_hack_mirror/tests -v
+      - name: Run copy-paste quickstart
+        run: python -B claim_gate/gate.py check claim_gate/examples/allow_clean.json --engine python

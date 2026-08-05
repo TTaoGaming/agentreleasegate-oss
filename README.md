@@ -1,29 +1,27 @@
 # AgentReleaseGate — open resources
 
-[AgentReleaseGate](https://agentreleasegate.com) runs pre-release
-adversarial audits for AI agents: reward-hacking, eval-gaming, and
-false-green results — the failures internal evals structurally miss,
-because the same team usually builds and grades them.
+[AgentReleaseGate](https://agentreleasegate.com) is an open toolkit and
+candidate audit service for AI-agent reward-hacking, eval-gaming, and
+false-green results - failures that self-graded evaluations can miss.
 
-This repo is our free, public proof-of-work. No signup, no pitch required
-to use any of it.
+This repository is Tommy Tai's free, public proof-of-work. No signup is
+required to run the checks.
 
-## Start here: catch your agent faking "done" in 2 minutes
+## Start here: fail closed on an unsupported or unreceipted claim
 
-**[`reward_hack_mirror/`](reward_hack_mirror/)** — a tiny, zero-dependency
-check: your agent emits a `claim.json` when it says done, a deterministic
-gate applies 8 reward-hack rules, and every verdict is appended to a
-tamper-evident, bitemporal hash chain. Python stdlib only — no network, no
-`eval`/`exec`, no deletes, no install, no account.
+**[`claim_gate/`](claim_gate/)** is the smallest cross-platform entry point.
+It accepts one JSON claim and returns `ALLOW` or `DENY`. Missing and unknown
+claim kinds deny by default. This command works unchanged in PowerShell,
+Command Prompt, macOS, and Linux:
 
 ```sh
-cd reward_hack_mirror
-python arg_check.py check < your_claim.json     # exit 0 allow / 2 deny
-python arg_check.py verify                       # exit 0 intact / 2 tampered
+python -B claim_gate/gate.py check claim_gate/examples/allow_clean.json --engine python
 ```
 
-Read [`reward_hack_mirror/README.md`](reward_hack_mirror/README.md) for the
-full loop and the standing order to paste into your agent's system prompt.
+Expected result: `verdict=ALLOW`, exit `0`. The two denied examples and the
+Python/OPA parity corpus are exercised in CI. Read
+[`claim_gate/README.md`](claim_gate/README.md) before wiring the gate into a
+release decision.
 
 ## Plug-and-play multi-family review preparation (alpha)
 
@@ -75,10 +73,9 @@ runtime review.
   — the same idea as `reward_hack_mirror`, expressed as a runnable
   [Open Policy Agent](https://www.openpolicyagent.org/) policy instead —
   use this one if you already run OPA in CI.
-- **[`claim_gate/`](claim_gate/)** — a smaller, two-check CLI over the same
-  root `common_reward_hacking_checks.rego` policy: one JSON claim file in,
-  `ALLOW`/`DENY` out, with an OPA engine and a zero-dependency pure-Python
-  fallback that are verified to agree.
+- **[`claim_gate/`](claim_gate/)** - the fail-closed one-JSON-in,
+  `ALLOW`/`DENY`-out quickstart above, with an OPA engine and zero-dependency
+  Python fallback checked against the same adversarial corpus.
 - **[`examples/outreach-fire-window-skill.md`](examples/outreach-fire-window-skill.md)**
   — a real "agent skill" definition (the kind of structured, reusable
   instruction file we use to keep our own agents from claiming an email
@@ -89,13 +86,12 @@ runtime review.
   call `check_reward_hacking_claim` directly. We use this ourselves - it's
   not a demo.
 
-## How we work
+## Design rule
 
-We check other people's agents for exactly the failure this repo's own
-process has to avoid: claiming something is done, tested, or sent without
-a real, checkable receipt. The policy above is the same style of check we
-run internally — just generalized and stripped of anything specific to our
-own tooling.
+A passing local test proves only the behavior it exercised. It does not prove
+deployment, model identity, provider independence, human approval, delivery,
+commercial acceptance, or production readiness. The examples in this repository
+state those evidence ceilings explicitly and keep unresolved gates on `HOLD`.
 
 ## Try it
 
@@ -119,16 +115,7 @@ a VS Code `.vscode/mcp.json` example).
 Free one-page teardown, public-info only, no system access required:
 **hello@agentreleasegate.com** · [agentreleasegate.com](https://agentreleasegate.com)
 
-## Support this free tool
-
-<!-- TODO(operator): replace with a real Ko-fi / GitHub Sponsors / Stripe
-     payment link once created - see chat for the setup guide. Not wired
-     yet; do not treat this section as done until a real URL is here. -->
-If this saved you from shipping a fake-green, a tip is welcome (link
-coming soon) - or just open an issue with a reward-hack pattern we're
-missing.
-
 ## License
 
-Code (`*.rego`) is MIT. Docs (`*.md`) are CC-BY-4.0. Use it, share it,
-credit appreciated but not required.
+Software is MIT. Markdown documentation is additionally available under
+CC-BY-4.0. See [`LICENSE`](LICENSE).
