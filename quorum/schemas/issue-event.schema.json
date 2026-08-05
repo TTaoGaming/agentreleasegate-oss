@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/issue-event.schema.json",
+  "title": "Gen134 Proof Quorum Append-Only Issue Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "run_id",
+    "event_id",
+    "sequence",
+    "event_type",
+    "recorded_at_utc",
+    "prev_event_sha256",
+    "event_sha256",
+    "bindings",
+    "issue_id",
+    "issue_signature_sha256",
+    "source_return_ids",
+    "support",
+    "issue",
+    "disposition",
+    "actor"
+  ],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.issue_event.v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "event_id": {"$ref": "#/$defs/id"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "event_type": {
+      "enum": ["DISCOVERED", "NORMALIZED", "ADMITTED", "REJECTED", "ADDRESSED", "DEFERRED", "DISPUTED", "CLOSED"]
+    },
+    "recorded_at_utc": {"$ref": "#/$defs/utc"},
+    "prev_event_sha256": {
+      "oneOf": [
+        {"$ref": "#/$defs/sha256"},
+        {"type": "null"}
+      ]
+    },
+    "event_sha256": {"$ref": "#/$defs/sha256"},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_manifest_sha256", "artifact_content_sha256", "rubric_sha256", "quorum_receipt_sha256"],
+      "properties": {
+        "artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_content_sha256": {"$ref": "#/$defs/sha256"},
+        "rubric_sha256": {"$ref": "#/$defs/sha256"},
+        "quorum_receipt_sha256": {
+          "oneOf": [
+            {"$ref": "#/$defs/sha256"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "issue_id": {"$ref": "#/$defs/id"},
+    "issue_signature_sha256": {"$ref": "#/$defs/sha256"},
+    "source_return_ids": {
+      "type": "array",
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/id"}
+    },
+    "support": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["distinct_model_families", "distinct_provider_accounts", "model_family_keys", "provider_account_ids"],
+      "properties": {
+        "distinct_model_families": {"type": "integer", "minimum": 0},
+        "distinct_provider_accounts": {"type": "integer", "minimum": 0},
+        "model_family_keys": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/key"}},
+        "provider_account_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/key"}}
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "severity", "title", "normalized_claim", "evidence_refs", "recommended_action"],
+      "properties": {
+        "category": {
+          "enum": [
+            "correctness", "safety", "security", "evidence", "claim_boundary", "reproducibility", "runtime",
+            "accessibility", "usability", "performance", "portability", "maintainability", "compliance", "other"
+          ]
+        },
+        "severity": {"enum": ["critical", "high", "medium", "low", "info"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 200},
+        "normalized_claim": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "evidence_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["return_id", "finding_id", "evidence_index"],
+            "properties": {
+              "return_id": {"$ref": "#/$defs/id"},
+              "finding_id": {"$ref": "#/$defs/id"},
+              "evidence_index": {"type": "integer", "minimum": 0}
+            }
+          }
+        },
+        "recommended_action": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "disposition": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "reason", "revision_id", "verification_receipt_ids"],
+          "properties": {
+            "status": {"enum": ["admitted", "rejected", "addressed", "deferred", "disputed", "closed"]},
+            "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+            "revision_id": {
+              "oneOf": [
+                {"$ref": "#/$defs/id"},
+                {"type": "null"}
+              ]
+            },
+            "verification_receipt_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/id"}
+            }
+          }
+        }
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor_id", "actor_kind", "identity_mode"],
+      "properties": {
+        "actor_id": {"$ref": "#/$defs/key"},
+        "actor_kind": {"enum": ["deterministic_reducer", "human_operator", "agent_assistant"]},
+        "identity_mode": {"enum": ["process_attested", "operator_attested", "self_reported", "unknown"]}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"sequence": {"const": 0}}, "required": ["sequence"]},
+      "then": {"properties": {"prev_event_sha256": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"event_type": {"enum": ["DISCOVERED", "NORMALIZED"]}}, "required": ["event_type"]},
+      "then": {
+        "properties": {
+          "source_return_ids": {"minItems": 1},
+          "disposition": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {"enum": ["ADMITTED", "REJECTED", "ADDRESSED", "DEFERRED", "DISPUTED", "CLOSED"]}
+        },
+        "required": ["event_type"]
+      },
+      "then": {"properties": {"disposition": {"type": "object"}}}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"}
+  }
+}

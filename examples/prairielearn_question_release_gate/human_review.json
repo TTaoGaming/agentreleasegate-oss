@@ -1,0 +1,14 @@
+{
+  "status": "PENDING",
+  "reviewer_name": null,
+  "reviewed_utc": null,
+  "reviewed_bundle_sha256": null,
+  "checks": {
+    "source_and_rights": false,
+    "formula_and_units": false,
+    "pedagogical_clarity": false,
+    "accessibility": false,
+    "prairielearn_runtime": false
+  },
+  "note": "Agents may report this hold but may not approve it or impersonate a human reviewer."
+}

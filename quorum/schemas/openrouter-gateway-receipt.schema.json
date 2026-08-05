@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/openrouter-gateway-receipt.schema.json",
+  "title": "Gen134 OpenRouter Gateway Dispatch Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "run_id", "assignment_id", "return_id", "authorization_id", "authorization_file_sha256", "preflight_file_sha256", "request_body_sha256", "raw_http_body_sha256", "raw_semantic_sha256", "execution_mode", "authorization_claim_state", "endpoint", "account_pseudonym", "requested_model", "returned_model", "generation_id", "http_status", "response_headers", "cache_status", "router_requested", "router_strategy", "router_attempt", "upstream_attempts", "selected_endpoint_count", "pipeline_stage_types", "account_cost_usd", "upstream_inference_cost", "observed_at_utc", "evidence_claim", "stamp_label", "stamp"],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.openrouter_gateway_receipt.v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "assignment_id": {"$ref": "#/$defs/id"},
+    "return_id": {"$ref": "#/$defs/id"},
+    "authorization_id": {"$ref": "#/$defs/id"},
+    "authorization_file_sha256": {"$ref": "#/$defs/sha256"},
+    "preflight_file_sha256": {"$ref": "#/$defs/sha256"},
+    "request_body_sha256": {"$ref": "#/$defs/sha256"},
+    "raw_http_body_sha256": {"$ref": "#/$defs/sha256"},
+    "raw_semantic_sha256": {"$ref": "#/$defs/sha256"},
+    "execution_mode": {"enum": ["LIVE_FIXED_HTTPS", "FIXTURE_SIMULATED"]},
+    "authorization_claim_state": {"const": "CONSUMED_BEFORE_NETWORK"},
+    "endpoint": {"const": "https://openrouter.ai/api/v1/chat/completions"},
+    "account_pseudonym": {"$ref": "#/$defs/key"},
+    "requested_model": {"type": "string", "minLength": 1, "maxLength": 255},
+    "returned_model": {"type": "string", "minLength": 1, "maxLength": 255},
+    "generation_id": {"type": "string", "minLength": 1, "maxLength": 255},
+    "http_status": {"const": 200},
+    "response_headers": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "maxLength": 4096},
+      "propertyNames": {"pattern": "^[a-z0-9-]{1,128}$"},
+      "maxProperties": 128
+    },
+    "cache_status": {"enum": ["MISS", "DISABLED", "ABSENT"]},
+    "router_requested": {"type": "string", "minLength": 1, "maxLength": 255},
+    "router_strategy": {"const": "direct"},
+    "router_attempt": {"const": 1},
+    "upstream_attempts": {"const": 1},
+    "selected_endpoint_count": {"const": 1},
+    "pipeline_stage_types": {"type": "array", "maxItems": 0},
+    "account_cost_usd": {"const": 0},
+    "upstream_inference_cost": {"type": ["number", "null"], "minimum": 0},
+    "observed_at_utc": {"$ref": "#/$defs/utc"},
+    "evidence_claim": {"type": "string", "minLength": 1, "maxLength": 512},
+    "stamp_label": {"const": "HASHED_NOT_SIGNED"},
+    "stamp": {"$ref": "#/$defs/stamp"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "stamp": {
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "canonicalization", "payload_sha256", "cryptographic_signature"],
+      "properties": {
+        "method": {"const": "sha256_content_address"},
+        "canonicalization": {"const": "rfc8785-jcs"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "cryptographic_signature": {"type": "null"}
+      }
+    }
+  }
+}

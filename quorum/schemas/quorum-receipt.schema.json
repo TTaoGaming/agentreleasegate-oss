@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/quorum-receipt.schema.json",
+  "title": "Gen134 Proof Quorum Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "run_id",
+    "receipt_id",
+    "created_at_utc",
+    "bindings",
+    "reducer",
+    "input_summary",
+    "admitted_returns",
+    "strict_independent_subset",
+    "rejected_returns",
+    "issue_ledger",
+    "gates",
+    "overall_status",
+    "evidence_ceiling",
+    "stamp"
+  ],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.quorum_receipt.v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "receipt_id": {"$ref": "#/$defs/id"},
+    "created_at_utc": {"$ref": "#/$defs/utc"},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_manifest_sha256",
+        "artifact_content_sha256",
+        "rubric_sha256",
+        "review_plan_sha256"
+      ],
+      "properties": {
+        "artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "artifact_content_sha256": {"$ref": "#/$defs/sha256"},
+        "rubric_sha256": {"$ref": "#/$defs/sha256"},
+        "review_plan_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "reducer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reducer_id", "version", "code_sha256", "config_sha256", "deterministic"],
+      "properties": {
+        "reducer_id": {"$ref": "#/$defs/key"},
+        "version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "code_sha256": {"$ref": "#/$defs/sha256"},
+        "config_sha256": {"$ref": "#/$defs/sha256"},
+        "deterministic": {"const": true}
+      }
+    },
+    "input_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assignments_issued",
+        "returns_observed",
+        "schema_valid_returns",
+        "exact_binding_returns",
+        "admitted_returns",
+        "strict_independent_returns",
+        "harness_observed_returns",
+        "rejected_returns",
+        "missing_returns",
+        "duplicate_returns"
+      ],
+      "properties": {
+        "assignments_issued": {"type": "integer", "minimum": 0},
+        "returns_observed": {"type": "integer", "minimum": 0},
+        "schema_valid_returns": {"type": "integer", "minimum": 0},
+        "exact_binding_returns": {"type": "integer", "minimum": 0},
+        "admitted_returns": {"type": "integer", "minimum": 0},
+        "strict_independent_returns": {"type": "integer", "minimum": 0},
+        "harness_observed_returns": {"type": "integer", "minimum": 0},
+        "rejected_returns": {"type": "integer", "minimum": 0},
+        "missing_returns": {"type": "integer", "minimum": 0},
+        "duplicate_returns": {"type": "integer", "minimum": 0}
+      }
+    },
+    "admitted_returns": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/admitted_return"}
+    },
+    "strict_independent_subset": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/strict_return"}
+    },
+    "rejected_returns": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/rejected_return"}
+    },
+    "issue_ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "event_count", "head_event_sha256", "open_issue_ids"],
+      "properties": {
+        "path": {"$ref": "#/$defs/relative_path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "event_count": {"type": "integer", "minimum": 0},
+        "head_event_sha256": {
+          "oneOf": [
+            {"$ref": "#/$defs/sha256"},
+            {"type": "null"}
+          ]
+        },
+        "open_issue_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["diversity", "quality", "remediation", "runtime", "human"],
+      "properties": {
+        "diversity": {"$ref": "#/$defs/diversity_gate"},
+        "quality": {"$ref": "#/$defs/quality_gate"},
+        "remediation": {"$ref": "#/$defs/remediation_gate"},
+        "runtime": {"$ref": "#/$defs/runtime_gate"},
+        "human": {"$ref": "#/$defs/human_gate"}
+      }
+    },
+    "overall_status": {
+      "enum": [
+        "HOLD",
+        "FAIL",
+        "REVIEW_COMPLETE_REVISION_REQUIRED",
+        "REVIEW_COMPLETE_NO_BLOCKERS",
+        "READY_FOR_HUMAN",
+        "RELEASE_CANDIDATE"
+      ]
+    },
+    "evidence_ceiling": {
+      "enum": [
+        "CONTENT_ADDRESSED_RETURNS_ONLY",
+        "DIVERSE_REVIEW_OBSERVED",
+        "REMEDIATION_REPLAYED_LOCAL",
+        "EXTERNAL_RUNTIME_OBSERVED",
+        "HUMAN_RELEASE_CANDIDATE"
+      ]
+    },
+    "stamp": {"$ref": "#/$defs/stamp"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"overall_status": {"const": "RELEASE_CANDIDATE"}}, "required": ["overall_status"]},
+      "then": {
+        "properties": {
+          "gates": {
+            "properties": {
+              "diversity": {"properties": {"status": {"const": "PASS"}}},
+              "quality": {"properties": {"status": {"const": "PASS"}}},
+              "remediation": {"properties": {"status": {"enum": ["PASS", "NOT_APPLICABLE"]}}},
+              "runtime": {"properties": {"status": {"enum": ["PASS", "NOT_APPLICABLE"]}}},
+              "human": {"properties": {"status": {"const": "PASS"}}}
+            }
+          },
+          "evidence_ceiling": {"const": "HUMAN_RELEASE_CANDIDATE"}
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000\\\\]+$"
+    },
+    "gate_status": {"enum": ["PASS", "FAIL", "HOLD", "UNKNOWN", "NOT_APPLICABLE"]},
+    "admitted_return": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "return_id",
+        "return_sha256",
+        "assignment_id",
+        "assignment_sha256",
+        "model_family",
+        "provider_account_id",
+        "harness_id",
+        "carrier_identity_mode",
+        "provider_response_id",
+        "verdict",
+        "contributes_declared_family_coverage",
+        "contributes_provider_account_independence",
+        "strict_independent_eligible",
+        "admission_codes"
+      ],
+      "properties": {
+        "return_id": {"$ref": "#/$defs/id"},
+        "return_sha256": {"$ref": "#/$defs/sha256"},
+        "assignment_id": {"$ref": "#/$defs/id"},
+        "assignment_sha256": {"$ref": "#/$defs/sha256"},
+        "model_family": {"$ref": "#/$defs/key"},
+        "provider_account_id": {"$ref": "#/$defs/key"},
+        "harness_id": {"$ref": "#/$defs/key"},
+        "carrier_identity_mode": {"enum": ["PROVIDER_RECEIPT_BOUND", "HARNESS_OBSERVED"]},
+        "provider_response_id": {"type": ["string", "null"], "maxLength": 255},
+        "verdict": {"enum": ["PASS", "REVISE", "BLOCK", "ABSTAIN"]},
+        "contributes_declared_family_coverage": {"const": true},
+        "contributes_provider_account_independence": {"type": "boolean"},
+        "strict_independent_eligible": {"type": "boolean"},
+        "admission_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["SCHEMA_VALID", "EXACT_BINDING", "RAW_RESPONSE_PRESENT", "IDENTITY_ADMISSIBLE", "ZERO_COST"]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"carrier_identity_mode": {"const": "HARNESS_OBSERVED"}}, "required": ["carrier_identity_mode"]},
+          "then": {
+            "properties": {
+              "contributes_provider_account_independence": {"const": false},
+              "strict_independent_eligible": {"const": false}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"carrier_identity_mode": {"const": "PROVIDER_RECEIPT_BOUND"}}, "required": ["carrier_identity_mode"]},
+          "then": {"properties": {"strict_independent_eligible": {"const": true}}}
+        }
+      ]
+    },
+    "strict_return": {
+      "allOf": [
+        {"$ref": "#/$defs/admitted_return"},
+        {
+          "type": "object",
+          "properties": {
+            "carrier_identity_mode": {"const": "PROVIDER_RECEIPT_BOUND"},
+            "contributes_provider_account_independence": {"const": true},
+            "strict_independent_eligible": {"const": true}
+          }
+        }
+      ]
+    },
+    "rejected_return": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["return_id", "observed_payload_sha256", "rejection_codes", "detail"],
+      "properties": {
+        "return_id": {
+          "oneOf": [
+            {"$ref": "#/$defs/id"},
+            {"type": "null"}
+          ]
+        },
+        "observed_payload_sha256": {"$ref": "#/$defs/sha256"},
+        "rejection_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "SCHEMA_INVALID", "ARTIFACT_BINDING_MISMATCH", "ASSIGNMENT_BINDING_MISMATCH",
+              "RUBRIC_BINDING_MISMATCH", "PROMPT_BINDING_MISMATCH", "RAW_RESPONSE_MISSING",
+              "RAW_RESPONSE_HASH_MISMATCH", "DUPLICATE_RETURN", "DUPLICATE_FAMILY_ACCOUNT",
+              "OPERATOR_IMPORTED_IDENTITY", "SELF_REPORTED_IDENTITY", "UNKNOWN_IDENTITY",
+              "NONZERO_COST", "EXPIRED_ASSIGNMENT",
+              "UNEXPECTED_REVIEWER_SLOT"
+            ]
+          }
+        },
+        "detail": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "diversity_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "minimum_declared_model_families", "observed_declared_model_families",
+        "declared_model_family_keys", "minimum_strict_model_families",
+        "observed_strict_model_families", "strict_model_family_keys",
+        "minimum_strict_provider_accounts", "observed_strict_provider_accounts",
+        "strict_provider_account_ids", "strict_independent_return_ids",
+        "harness_observed_return_ids", "reason"
+      ],
+      "properties": {
+        "status": {"$ref": "#/$defs/gate_status"},
+        "minimum_declared_model_families": {"type": "integer", "minimum": 8},
+        "observed_declared_model_families": {"type": "integer", "minimum": 0},
+        "declared_model_family_keys": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/key"}},
+        "minimum_strict_model_families": {"type": "integer", "minimum": 1},
+        "observed_strict_model_families": {"type": "integer", "minimum": 0},
+        "strict_model_family_keys": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/key"}},
+        "minimum_strict_provider_accounts": {"type": "integer", "minimum": 1},
+        "observed_strict_provider_accounts": {"type": "integer", "minimum": 0},
+        "strict_provider_account_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/key"}},
+        "strict_independent_return_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "harness_observed_return_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "quality_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "eligible_returns", "verdict_counts", "issue_counts", "blocking_thresholds", "reason"],
+      "properties": {
+        "status": {"$ref": "#/$defs/gate_status"},
+        "eligible_returns": {"type": "integer", "minimum": 0},
+        "verdict_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["PASS", "REVISE", "BLOCK", "ABSTAIN"],
+          "properties": {
+            "PASS": {"type": "integer", "minimum": 0},
+            "REVISE": {"type": "integer", "minimum": 0},
+            "BLOCK": {"type": "integer", "minimum": 0},
+            "ABSTAIN": {"type": "integer", "minimum": 0}
+          }
+        },
+        "issue_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high", "medium", "low", "info"],
+          "properties": {
+            "critical": {"type": "integer", "minimum": 0},
+            "high": {"type": "integer", "minimum": 0},
+            "medium": {"type": "integer", "minimum": 0},
+            "low": {"type": "integer", "minimum": 0},
+            "info": {"type": "integer", "minimum": 0}
+          }
+        },
+        "blocking_thresholds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_open_critical", "max_open_high"],
+          "properties": {
+            "max_open_critical": {"type": "integer", "minimum": 0},
+            "max_open_high": {"type": "integer", "minimum": 0}
+          }
+        },
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "remediation_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "required_issue_ids", "addressed_issue_ids", "rejected_issue_ids",
+        "deferred_issue_ids", "revision_manifest_sha256", "reason"
+      ],
+      "properties": {
+        "status": {"$ref": "#/$defs/gate_status"},
+        "required_issue_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "addressed_issue_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "rejected_issue_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "deferred_issue_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "revision_manifest_sha256": {
+          "oneOf": [
+            {"$ref": "#/$defs/sha256"},
+            {"type": "null"}
+          ]
+        },
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "runtime_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "required", "receipt_ids", "receipt_hashes", "environments", "reason"],
+      "properties": {
+        "status": {"$ref": "#/$defs/gate_status"},
+        "required": {"type": "boolean"},
+        "receipt_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "receipt_hashes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/sha256"}},
+        "environments": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 255}},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "human_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "required", "decision", "operator_receipt_sha256", "reason"],
+      "properties": {
+        "status": {"$ref": "#/$defs/gate_status"},
+        "required": {"type": "boolean"},
+        "decision": {"enum": ["APPROVE", "REJECT", "NEEDS_CHANGES", "NOT_RECORDED"]},
+        "operator_receipt_sha256": {
+          "oneOf": [
+            {"$ref": "#/$defs/sha256"},
+            {"type": "null"}
+          ]
+        },
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"decision": {"const": "NOT_RECORDED"}}, "required": ["decision"]},
+          "then": {
+            "properties": {
+              "status": {"enum": ["HOLD", "UNKNOWN", "NOT_APPLICABLE"]},
+              "operator_receipt_sha256": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"decision": {"enum": ["APPROVE", "REJECT", "NEEDS_CHANGES"]}}, "required": ["decision"]},
+          "then": {"properties": {"operator_receipt_sha256": {"$ref": "#/$defs/sha256"}}}
+        }
+      ]
+    },
+    "stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "canonicalization", "payload_sha256", "cryptographic_signature"],
+      "properties": {
+        "method": {"const": "sha256_content_address"},
+        "canonicalization": {"const": "rfc8785-jcs"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "cryptographic_signature": {"type": "null"}
+      }
+    }
+  }
+}

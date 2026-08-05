@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/operator-import-receipt.schema.json",
+  "title": "Gen134 Operator Import Receipt",
+  "description": "Operator attestation binding one manually captured raw review response to one assignment. This is not a provider or cryptographic model signature.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id", "assignment_id", "raw_response_sha256", "operator_id",
+    "observed_platform", "observed_model_label", "captured_at_utc",
+    "attestation", "cryptographic_signature"
+  ],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.operator_import_receipt.v1"},
+    "assignment_id": {"$ref": "#/$defs/id"},
+    "raw_response_sha256": {"$ref": "#/$defs/sha256"},
+    "operator_id": {"$ref": "#/$defs/key"},
+    "observed_platform": {"$ref": "#/$defs/key"},
+    "observed_model_label": {"type": "string", "minLength": 1, "maxLength": 255},
+    "captured_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "attestation": {"const": "I_IMPORTED_THE_EXACT_RAW_RESPONSE"},
+    "cryptographic_signature": {"type": "null"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

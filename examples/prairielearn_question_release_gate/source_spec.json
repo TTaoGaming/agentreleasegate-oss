@@ -1,0 +1,33 @@
+{
+  "schema_version": "candidate.question_intake.v0.2",
+  "provenance": {
+    "kind": "synthetic",
+    "statement": "Original synthetic arithmetic prompt created for this candidate work sample; no exam, course, or patient material was copied."
+  },
+  "question": {
+    "uuid": "a986e1a6-413f-4e7c-9768-038fb7682390",
+    "title": "Total programmed time under tension",
+    "topic": "Applied arithmetic",
+    "tags": [
+      "multiplication",
+      "deterministic-variant",
+      "synthetic"
+    ],
+    "answer_name": "total_tut_s",
+    "significant_digits": 3
+  },
+  "model": {
+    "round_choices": [2, 3, 4],
+    "rep_choices": [6, 8, 10, 12],
+    "eccentric_seconds_choices": [2, 3, 4],
+    "pause_seconds_choices": [0, 1],
+    "concentric_seconds_choices": [1, 2],
+    "formula": "rounds * reps * (eccentric_s + pause_s + concentric_s)"
+  },
+  "wording": {
+    "scenario": "A fictional training plan specifies equal-duration phases for every repetition.",
+    "assumptions": "Exclude rest between repetitions and rounds.",
+    "ask": "Calculate the total programmed movement time across all rounds, in seconds.",
+    "safety_note": "Synthetic arithmetic exercise only; not training, medical, or clinical advice."
+  }
+}

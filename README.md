@@ -25,6 +25,39 @@ python arg_check.py verify                       # exit 0 intact / 2 tampered
 Read [`reward_hack_mirror/README.md`](reward_hack_mirror/README.md) for the
 full loop and the standing order to paste into your agent's system prompt.
 
+## Plug-and-play multi-family review preparation (alpha)
+
+**[`quorum/`](quorum/)** is an evidence-bound review controller and two stdio
+MCP tools. It freezes the exact artifact and prompt, prepares blinded reviewer
+handoffs, accounts for correlated model/provider fault domains, preserves
+dissent, and emits deterministic machine plus human reports.
+
+```sh
+cd quorum
+python -m venv .venv
+python -m pip install -e ".[mcp]"
+arg-quorum demo --output ./demo-run
+```
+
+The demo is intentionally offline: it prepares and verifies the bundled
+eight-plus-family candidate campaign with **zero provider calls**. Prepared
+packets are not completed reviews. OpenRouter models still share one
+gateway/account fault domain, and SHA-256 stamps are `HASHED_NOT_SIGNED`.
+See [`quorum/README.md`](quorum/README.md) for manual import, authorized
+single-request dispatch, deterministic reduction, revision, and replay.
+
+The package exposes `arg-quorum-mcp` for offline control and
+`arg-quorum-openrouter-mcp` for the separate effectful boundary. The selected
+COTS tool-using execution/evaluation substrate is
+[Inspect AI](https://inspect.aisi.org.uk/); that adapter is roadmap work, not a
+shipped v0.1 claim.
+
+For a role-specific example, see the
+[`examples/prairielearn_question_release_gate/`](examples/prairielearn_question_release_gate/)
+candidate work sample. It has deterministic Python and Node checks plus seven
+negative fixtures, but honestly remains on hold for human and PrairieLearn
+runtime review.
+
 ## What else is here
 
 - **[`why-this-exists.md`](why-this-exists.md)** — the founder origin

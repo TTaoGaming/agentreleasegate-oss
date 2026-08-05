@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/openrouter-dispatch-authorization.schema.json",
+  "title": "Gen134 OpenRouter Dispatch Class Authorization",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "authorization_id", "operator_id", "source_thread_id", "source_directive_sha256", "authorized_at_utc", "not_before_utc", "expires_at_utc", "endpoint", "account_pseudonym", "max_total_posts", "max_posts_per_assignment", "retry_budget", "max_cost_usd", "data_classification", "attestation", "children", "cryptographic_signature"],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.openrouter_dispatch_authorization.v1"},
+    "authorization_id": {"$ref": "#/$defs/id"},
+    "operator_id": {"$ref": "#/$defs/key"},
+    "source_thread_id": {"type": "string", "minLength": 1, "maxLength": 255},
+    "source_directive_sha256": {"$ref": "#/$defs/sha256"},
+    "authorized_at_utc": {"$ref": "#/$defs/utc"},
+    "not_before_utc": {"$ref": "#/$defs/utc"},
+    "expires_at_utc": {"$ref": "#/$defs/utc"},
+    "endpoint": {"const": "https://openrouter.ai/api/v1/chat/completions"},
+    "account_pseudonym": {"$ref": "#/$defs/key"},
+    "max_total_posts": {"type": "integer", "minimum": 1, "maximum": 6},
+    "max_posts_per_assignment": {"const": 1},
+    "retry_budget": {"const": 0},
+    "max_cost_usd": {"const": 0},
+    "data_classification": {"const": "PUBLIC"},
+    "attestation": {"const": "I_AUTHORIZE_THE_BOUND_ZERO_COST_OPENROUTER_CLASS"},
+    "children": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["assignment_id", "model_id", "preflight_file_sha256", "request_body_sha256", "child_nonce"],
+        "properties": {
+          "assignment_id": {"$ref": "#/$defs/id"},
+          "model_id": {"type": "string", "minLength": 1, "maxLength": 255},
+          "preflight_file_sha256": {"$ref": "#/$defs/sha256"},
+          "request_body_sha256": {"$ref": "#/$defs/sha256"},
+          "child_nonce": {"type": "string", "pattern": "^[a-f0-9]{32}$"}
+        }
+      }
+    },
+    "cryptographic_signature": {"type": "null"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"}
+  }
+}

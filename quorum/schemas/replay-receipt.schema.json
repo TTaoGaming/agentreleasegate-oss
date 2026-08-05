@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/gen134/proof-quorum/replay-receipt.schema.json",
+  "title": "Gen134 Proof Quorum Replay Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "run_id",
+    "replay_id",
+    "created_at_utc",
+    "bindings",
+    "executor",
+    "execution_class",
+    "tests",
+    "issue_verification",
+    "gates",
+    "overall_status",
+    "evidence_ceiling",
+    "honest_flaw",
+    "stamp"
+  ],
+  "properties": {
+    "schema_id": {"const": "gen134.proof_quorum.replay_receipt.v1"},
+    "run_id": {"$ref": "#/$defs/id"},
+    "replay_id": {"$ref": "#/$defs/id"},
+    "created_at_utc": {"$ref": "#/$defs/utc"},
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_artifact_manifest_sha256", "original_artifact_content_sha256",
+        "quorum_receipt_sha256", "issue_ledger_sha256", "revision_manifest_sha256",
+        "revised_artifact_manifest_sha256", "revised_artifact_content_sha256"
+      ],
+      "properties": {
+        "original_artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "original_artifact_content_sha256": {"$ref": "#/$defs/sha256"},
+        "quorum_receipt_sha256": {"$ref": "#/$defs/sha256"},
+        "issue_ledger_sha256": {"$ref": "#/$defs/sha256"},
+        "revision_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "revised_artifact_manifest_sha256": {"$ref": "#/$defs/sha256"},
+        "revised_artifact_content_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["executor_id", "version", "code_sha256", "config_sha256", "deterministic"],
+      "properties": {
+        "executor_id": {"$ref": "#/$defs/key"},
+        "version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "code_sha256": {"$ref": "#/$defs/sha256"},
+        "config_sha256": {"$ref": "#/$defs/sha256"},
+        "deterministic": {"type": "boolean"}
+      }
+    },
+    "execution_class": {"enum": ["OFFLINE_SCHEMA", "LOCAL_STATIC", "LOCAL_RUNTIME", "EXTERNAL_RUNTIME"]},
+    "tests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/test_result"}
+    },
+    "issue_verification": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {"$ref": "#/$defs/issue_verification"}
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["binding", "regression", "remediation", "runtime"],
+      "properties": {
+        "binding": {"$ref": "#/$defs/gate"},
+        "regression": {"$ref": "#/$defs/gate"},
+        "remediation": {"$ref": "#/$defs/gate"},
+        "runtime": {"$ref": "#/$defs/gate"}
+      }
+    },
+    "overall_status": {"enum": ["PASS", "FAIL", "HOLD", "UNKNOWN"]},
+    "evidence_ceiling": {
+      "enum": ["OFFLINE_SCHEMA_ONLY", "LOCAL_STATIC_ONLY", "LOCAL_RUNTIME_ONLY", "EXTERNAL_RUNTIME_OBSERVED"]
+    },
+    "honest_flaw": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "stamp": {"$ref": "#/$defs/stamp"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"overall_status": {"const": "PASS"}}, "required": ["overall_status"]},
+      "then": {
+        "properties": {
+          "gates": {
+            "properties": {
+              "binding": {"properties": {"status": {"const": "PASS"}}},
+              "regression": {"properties": {"status": {"const": "PASS"}}},
+              "remediation": {"properties": {"status": {"const": "PASS"}}},
+              "runtime": {"properties": {"status": {"enum": ["PASS", "NOT_APPLICABLE"]}}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"execution_class": {"const": "OFFLINE_SCHEMA"}}, "required": ["execution_class"]},
+      "then": {"properties": {"evidence_ceiling": {"const": "OFFLINE_SCHEMA_ONLY"}}}
+    },
+    {
+      "if": {"properties": {"execution_class": {"const": "LOCAL_STATIC"}}, "required": ["execution_class"]},
+      "then": {"properties": {"evidence_ceiling": {"const": "LOCAL_STATIC_ONLY"}}}
+    },
+    {
+      "if": {"properties": {"execution_class": {"const": "LOCAL_RUNTIME"}}, "required": ["execution_class"]},
+      "then": {"properties": {"evidence_ceiling": {"const": "LOCAL_RUNTIME_ONLY"}}}
+    },
+    {
+      "if": {"properties": {"execution_class": {"const": "EXTERNAL_RUNTIME"}}, "required": ["execution_class"]},
+      "then": {"properties": {"evidence_ceiling": {"const": "EXTERNAL_RUNTIME_OBSERVED"}}}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "key": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]{0,127}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000\\\\]+$"
+    },
+    "test_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "test_id", "test_kind", "command_sha256", "environment", "started_at_utc", "finished_at_utc",
+        "exit_code", "result", "stdout_sha256", "stderr_sha256", "receipt_path", "receipt_sha256"
+      ],
+      "properties": {
+        "test_id": {"$ref": "#/$defs/id"},
+        "test_kind": {"enum": ["schema", "unit", "integration", "held_out", "fault_injection", "runtime"]},
+        "command_sha256": {"$ref": "#/$defs/sha256"},
+        "environment": {"type": "string", "minLength": 1, "maxLength": 255},
+        "started_at_utc": {"$ref": "#/$defs/utc"},
+        "finished_at_utc": {"$ref": "#/$defs/utc"},
+        "exit_code": {"type": ["integer", "null"]},
+        "result": {"enum": ["PASS", "FAIL", "ERROR", "SKIP"]},
+        "stdout_sha256": {
+          "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "stderr_sha256": {
+          "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "receipt_path": {"$ref": "#/$defs/relative_path"},
+        "receipt_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "issue_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issue_id", "status", "test_ids", "evidence_sha256", "reason"],
+      "properties": {
+        "issue_id": {"$ref": "#/$defs/id"},
+        "status": {"enum": ["PASS", "FAIL", "UNKNOWN"]},
+        "test_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "evidence_sha256": {
+          "oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]
+        },
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "receipt_ids"],
+      "properties": {
+        "status": {"enum": ["PASS", "FAIL", "HOLD", "UNKNOWN", "NOT_APPLICABLE"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "receipt_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "stamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "canonicalization", "payload_sha256", "cryptographic_signature"],
+      "properties": {
+        "method": {"const": "sha256_content_address"},
+        "canonicalization": {"const": "rfc8785-jcs"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "cryptographic_signature": {"type": "null"}
+      }
+    }
+  }
+}

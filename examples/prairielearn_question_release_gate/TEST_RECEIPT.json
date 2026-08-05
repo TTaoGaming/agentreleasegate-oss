@@ -1,0 +1,101 @@
+{
+  "schema_version": "candidate.local_test_receipt.v0.2",
+  "generated_utc": "2026-08-05T05:39:16.497510Z",
+  "status": "PASS_LOCAL_SYNTHETIC_PACKAGE_CHECKS_HOLD_HUMAN_AND_PRAIRIELEARN_RUNTIME_REVIEW",
+  "evidence_ceiling": "PASS_LOCAL_SYNTHETIC_PACKAGE_CHECKS_HOLD_HUMAN_AND_PRAIRIELEARN_RUNTIME_REVIEW",
+  "python": "3.12.10",
+  "node": "v24.13.1",
+  "checks": [
+    {
+      "name": "builder_drift",
+      "command": "python -B build_question.py --check",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "stdout": "PASS: generated package exactly matches source_spec.json",
+      "stderr": ""
+    },
+    {
+      "name": "node_preflight",
+      "command": "node preflight.mjs generated/intervalTimeUnderTension",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "stdout": "{\n  \"status\": \"PASS_LOCAL_PREFLIGHT\",\n  \"question_dir\": \".\\\\generated\\\\intervalTimeUnderTension\",\n  \"errors\": [],\n  \"observed\": {\n    \"files\": [\n      \"info.json\",\n      \"question.html\",\n      \"server.py\"\n    ],\n    \"mustache_params\": [\n      \"concentric_s\",\n      \"eccentric_s\",\n      \"pause_s\",\n      \"reps\",\n      \"rounds\"\n    ],\n    \"generated_params\": [\n      \"concentric_s\",\n      \"eccentric_s\",\n      \"pause_s\",\n      \"reps\",\n      \"rounds\"\n    ],\n    \"answer_names\": [\n      \"total_tut_s\"\n    ],\n    \"correct_answers\": [\n      \"total_tut_s\"\n    ]\n  }\n}",
+      "stderr": ""
+    },
+    {
+      "name": "python_structure",
+      "command": "python -B validate_proof.py --structure-only",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "stdout": "{\n  \"status\": \"PASS_LOCAL_STRUCTURE\",\n  \"bundle_sha256\": \"07f6e3b7e3c7c3fe103f2dd83bfc769615227ec916c371e596173fd3b4efe1ec\"\n}",
+      "stderr": ""
+    },
+    {
+      "name": "python_tests",
+      "command": "python -B -m unittest discover -s tests -p test_proof.py -v",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "stdout": "",
+      "stderr": "test_01_committed_package_matches_builder (test_proof.QuestionIntakeProofTests.test_01_committed_package_matches_builder) ... ok\ntest_02_info_json_is_v3_and_has_required_fields (test_proof.QuestionIntakeProofTests.test_02_info_json_is_v3_and_has_required_fields) ... ok\ntest_03_same_seed_repeats_exactly (test_proof.QuestionIntakeProofTests.test_03_same_seed_repeats_exactly) ... ok\ntest_04_seed_space_contains_multiple_variants (test_proof.QuestionIntakeProofTests.test_04_seed_space_contains_multiple_variants) ... ok\ntest_05_answer_matches_declared_formula (test_proof.QuestionIntakeProofTests.test_05_answer_matches_declared_formula) ... ok\ntest_06_all_variant_data_is_json_serializable (test_proof.QuestionIntakeProofTests.test_06_all_variant_data_is_json_serializable) ... ok\ntest_07_structure_validator_passes (test_proof.QuestionIntakeProofTests.test_07_structure_validator_passes) ... ok\ntest_08_pending_review_fails_closed (test_proof.QuestionIntakeProofTests.test_08_pending_review_fails_closed) ... ok\ntest_09_gate_accepts_only_fully_bound_human_record_shape (test_proof.QuestionIntakeProofTests.test_09_gate_accepts_only_fully_bound_human_record_shape) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.009s\n\nOK"
+    },
+    {
+      "name": "node_negative_tests",
+      "command": "node --test tests/preflight.test.mjs",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "passed": true,
+      "stdout": "\u2714 valid generated package passes (5.7886ms)\n\u2714 broken fixture missing-info fails closed (0.945ms)\n\u2714 broken fixture invalid-uuid fails closed (0.9897ms)\n\u2714 broken fixture params-mismatch fails closed (2.6756ms)\n\u2714 broken fixture answers-mismatch fails closed (0.7726ms)\n\u2714 broken fixture missing-label fails closed (0.6434ms)\n\u2714 broken fixture unsafe-external-script fails closed (0.7372ms)\n\u2714 broken fixture unexpected-file fails closed (0.7279ms)\n\u2139 tests 8\n\u2139 suites 0\n\u2139 pass 8\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 105.9316",
+      "stderr": ""
+    },
+    {
+      "name": "human_review_gate",
+      "command": "python -B validate_proof.py",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "passed": true,
+      "stdout": "{\n  \"status\": \"HOLD_HUMAN_REVIEW\",\n  \"bundle_sha256\": \"07f6e3b7e3c7c3fe103f2dd83bfc769615227ec916c371e596173fd3b4efe1ec\",\n  \"errors\": [\n    \"review.status_not_approved\",\n    \"review.human_reviewer_missing\",\n    \"review.bundle_hash_mismatch\",\n    \"review.timestamp_missing\",\n    \"review.check_not_passed:source_and_rights\",\n    \"review.check_not_passed:formula_and_units\",\n    \"review.check_not_passed:pedagogical_clarity\",\n    \"review.check_not_passed:accessibility\",\n    \"review.check_not_passed:prairielearn_runtime\"\n  ]\n}",
+      "stderr": ""
+    }
+  ],
+  "artifact_sha256": {
+    "ACCEPTANCE_CHECKLIST.md": "656b54cff134604db7727b42f22a976d69458d7673f8838c6c543064b88ada16",
+    "build_question.py": "18c595b85c0359cadabc9fcb1096de653e578e998a4e46f3cd76b8a841e5cdb0",
+    "fixtures/broken/answers-mismatch/info.json": "473987e20b148f7db1790755a977c268197f7ef69c18e47d99c70c6f0e32d27d",
+    "fixtures/broken/answers-mismatch/question.html": "13b400088c2dd7453b548f7935f9d87300aec3aa21e9807acc32e94536322eb9",
+    "fixtures/broken/answers-mismatch/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "fixtures/broken/invalid-uuid/info.json": "250e2262268adc5f557ec70b5285faeffeb2259b3a3814d6c74dd0e06de749dc",
+    "fixtures/broken/invalid-uuid/question.html": "e86a923f222a228f01ba343ece1465b337b32b2694fdc66a785e3b264bc54866",
+    "fixtures/broken/invalid-uuid/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "fixtures/broken/missing-info/question.html": "e86a923f222a228f01ba343ece1465b337b32b2694fdc66a785e3b264bc54866",
+    "fixtures/broken/missing-info/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "fixtures/broken/missing-label/info.json": "5ebaef698e92d6b97a759c76a2c09f767188169e4311ec631227a6843503ead6",
+    "fixtures/broken/missing-label/question.html": "a71a26c5489dc4cb5ee3b4198fc4e740158ed0028dd410c6aeb6ee729dfa583f",
+    "fixtures/broken/missing-label/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "fixtures/broken/params-mismatch/info.json": "937260236825ce2c079436c8fc0dfe299f1705aa13f382b711b883d86ec4de78",
+    "fixtures/broken/params-mismatch/question.html": "bf07abdfe5b826568ee973a5cdd0a312066b9cd325567fa2b608b1befb409b47",
+    "fixtures/broken/params-mismatch/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "fixtures/broken/unexpected-file/info.json": "5699591b3ca2cfe6fcb583363e528b609a9298d72cccbebc1ab42d0a7fd91baf",
+    "fixtures/broken/unexpected-file/notes.txt": "96330bf8cd3f79be9adef23a892cc266b6e5bba964836441e4c07d55be86e988",
+    "fixtures/broken/unexpected-file/question.html": "e86a923f222a228f01ba343ece1465b337b32b2694fdc66a785e3b264bc54866",
+    "fixtures/broken/unexpected-file/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "fixtures/broken/unsafe-external-script/info.json": "8fbd8faea972cdedc7b8d47ec40cab3a08dc2153319c77d6781a784ce9d1ce53",
+    "fixtures/broken/unsafe-external-script/question.html": "3858b4dd71373ce54558e654cf1f3f6f1d90aef962232cd9c0226edeaeb905ec",
+    "fixtures/broken/unsafe-external-script/server.py": "fd290bd56384d337597e0b9499727a3484896c86e0b2f7feaad3bd77f01e7481",
+    "generated/intervalTimeUnderTension/info.json": "5a13cbb3f593a4393fc7dda058082682344ffd94d9eb8a2d39e131c635f81fb5",
+    "generated/intervalTimeUnderTension/question.html": "55b83486ee780dd8c4d51e083b214380ef33d2524471ff09ae7aa4cb6f5c54af",
+    "generated/intervalTimeUnderTension/server.py": "d1f990e9fdd4447767d5dc60fcdae675d83244ddbec7df98950985807e060c24",
+    "human_review.json": "f8a6dbbd937573cb0dd30a2994c42716ca6e3793e36e0ba1b5aef056bf2088f0",
+    "LICENSE": "519b9e2eb90c2fb85d87fb8d301a5cff1ee5d87cd337fd1cee8abbbab8b91729",
+    "preflight.mjs": "889a026ba2c23150143c0655e1472645aed5b4c928e25c62a43d80cee73a2734",
+    "README.md": "8c3537dc7943820a6370a37efbe40b1744776b20dd46cc12a6ac4afbf04b4b9c",
+    "run_checks.py": "c724384018f1ffa02dc6a454b3ef13caa2f5c5ecb77f2532ce903ba38774d87d",
+    "source_spec.json": "855e8b7566e2b8d3059d2d669ad0f5347846fd53335f7c74a34a012389831889",
+    "tests/preflight.test.mjs": "54bc38c4adbc79b95522e8095eeee57c74d13202f9997a095c1724cfab45babe",
+    "tests/test_proof.py": "5749060fee22aa70ddff0894c34cb71b7c9ba7a3f38bc2f72b82fb739dbd1507",
+    "validate_proof.py": "dc3e56fbb6bd9d30a9aa2e0f66251beed9ec4388893691a9df2345ababbbe824"
+  }
+}

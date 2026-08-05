@@ -1,0 +1,25 @@
+{
+  "schema_id": "gen134.proof_quorum.reviewer_manifest.v1",
+  "manifest_id": "manifest-example-not-live",
+  "authorization_id": "AUTHORIZATION-NOT-GRANTED",
+  "max_total_cost_usd": 0,
+  "retry_count": 0,
+  "timeout_seconds": 30,
+  "max_parallel": 2,
+  "min_distinct_lineages": 8,
+  "allowed_loopback_endpoints": [
+    "http://127.0.0.1:4001/v1/chat/completions"
+  ],
+  "routes": [
+    {"slot_id":"local-granite-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"granite3.3:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"granite","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-mistral-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"mistral-small:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"mistral","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-llama-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"llama3.2:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"llama","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-qwen-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"qwen3.5:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"qwen","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-gemma-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"gemma3:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"gemma","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-phi-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"phi4-mini:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"phi","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-falcon-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"falcon3:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"falcon","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"local-deepseek-qwen-distill-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"deepseek-r1-distill-qwen:latest","model_alias":"UNVERIFIED_EXAMPLE","underlying_lineage":"qwen","billing_class":"LOCAL_ZERO","provider_id_label":"local-operator","provider_account_id_label":"local-operator-machine-unbound","harness_id":"local-runner-unselected","carrier_id_label":"not-run"},
+    {"slot_id":"gemini-free-tier-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"gemini-local-placeholder","model_alias":"UNVERIFIED_EXAMPLE_NOT_VENDOR_LIVE","underlying_lineage":"gemini","billing_class":"LOCAL_ZERO","provider_id_label":"google","provider_account_id_label":"google-account-unbound","harness_id":"external-harness-unselected","carrier_id_label":"not-called"},
+    {"slot_id":"manual-claude-opus-candidate","endpoint":"http://127.0.0.1:4001/v1/chat/completions","protocol":"openai_chat","model":"claude-local-placeholder","model_alias":"UNVERIFIED_EXAMPLE_NOT_VENDOR_LIVE","underlying_lineage":"claude","billing_class":"LOCAL_ZERO","provider_id_label":"anthropic-or-ui-unverified","provider_account_id_label":"manual-account-unbound","harness_id":"manual-import","carrier_id_label":"not-imported"}
+  ]
+}

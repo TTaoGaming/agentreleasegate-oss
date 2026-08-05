@@ -1,0 +1,59 @@
+{
+  "schema_id": "gen134.proof_quorum.openrouter_allowlist.v1",
+  "snapshot_date": "2026-08-04",
+  "connector_id": "gen134-openrouter-chat-v1",
+  "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+  "api_key_env": "OPENROUTER_API_KEY",
+  "account_pseudonym_env": "GEN134_OPENROUTER_ACCOUNT_PSEUDONYM",
+  "public_artifacts_only": true,
+  "max_projected_text_bytes": 262144,
+  "max_request_bytes": 524288,
+  "max_response_bytes": 8388608,
+  "max_output_tokens": 4096,
+  "models": [
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "model_developer": "nvidia",
+      "model_family": "nemotron",
+      "official_model_page": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b%3Afree",
+      "structured_output_attested": false
+    },
+    {
+      "model_id": "inclusionai/ling-3.0-flash:free",
+      "model_developer": "inclusionai",
+      "model_family": "ling",
+      "official_model_page": "https://openrouter.ai/inclusionai/ling-3.0-flash%3Afree",
+      "structured_output_attested": false
+    },
+    {
+      "model_id": "poolside/laguna-s-2.1:free",
+      "model_developer": "poolside",
+      "model_family": "laguna",
+      "official_model_page": "https://openrouter.ai/poolside/laguna-s-2.1%3Afree",
+      "structured_output_attested": false
+    },
+    {
+      "model_id": "cohere/north-mini-code:free",
+      "model_developer": "cohere",
+      "model_family": "north",
+      "official_model_page": "https://openrouter.ai/cohere/north-mini-code%3Afree",
+      "structured_output_attested": false
+    },
+    {
+      "model_id": "google/gemma-4-26b-a4b-it:free",
+      "model_developer": "google",
+      "model_family": "gemma",
+      "official_model_page": "https://openrouter.ai/google/gemma-4-26b-a4b-it%3Afree",
+      "structured_output_attested": false
+    },
+    {
+      "model_id": "openai/gpt-oss-20b:free",
+      "model_developer": "openai",
+      "model_family": "gpt-oss",
+      "official_model_page": "https://openrouter.ai/openai/gpt-oss-20b%3Afree",
+      "structured_output_attested": false
+    }
+  ],
+  "evidence_ceiling": "CURRENT_CATALOG_SNAPSHOT_NOT_ACCOUNT_AVAILABILITY",
+  "fault_domain_policy": "SIX_MODEL_LINEAGES_ONE_OPENROUTER_GATEWAY_ACCOUNT_DOMAIN"
+}
