@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "quorum/**"
+      - "examples/prairielearn_question_release_gate/**"
       - ".github/workflows/quorum-ci.yml"
   pull_request:
     paths:
       - "quorum/**"
+      - "examples/prairielearn_question_release_gate/**"
       - ".github/workflows/quorum-ci.yml"
   workflow_dispatch:
 
@@ -40,3 +42,25 @@ jobs:
         run: arg-quorum demo --output ./ci-demo
       - name: Verify generated case and reports
         run: arg-quorum verify-report ./ci-demo/case/reports
+
+  prairielearn-proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: examples/prairielearn_question_release_gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run the fail-closed local proof suite
+        run: python -B run_checks.py
+      - name: Verify the committed exact-byte receipt
+        run: python -B run_checks.py --verify-receipt

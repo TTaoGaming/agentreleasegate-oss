@@ -25,6 +25,7 @@ TEMP_ROOT = PROJECT / ".t"
 AUTH_ID_ENV = "GEN134_REVIEW_AUTHORIZATION_ID"
 AUTH_SHA_ENV = "GEN134_REVIEW_AUTHORIZATION_SHA256"
 ACCOUNT_ENV = "GEN134_OPENROUTER_ACCOUNT_PSEUDONYM"
+STATE_ROOT_ENV = connector.STATE_ROOT_ENV
 
 
 class RogueTransport:
@@ -67,10 +68,15 @@ class OpenRouterConnectorTests(unittest.TestCase):
         )
 
         self.account_pseudonym = "openrouter.test.primary"
+        self.state_root = self.temp_root / "state"
         self.now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
         self.now_text = self.now.isoformat().replace("+00:00", "Z")
-        self.saved_env = {name: os.environ.get(name) for name in (ACCOUNT_ENV, AUTH_ID_ENV, AUTH_SHA_ENV)}
+        self.saved_env = {
+            name: os.environ.get(name)
+            for name in (ACCOUNT_ENV, AUTH_ID_ENV, AUTH_SHA_ENV, STATE_ROOT_ENV)
+        }
         os.environ[ACCOUNT_ENV] = self.account_pseudonym
+        os.environ[STATE_ROOT_ENV] = str(self.state_root)
         os.environ.pop(AUTH_ID_ENV, None)
         os.environ.pop(AUTH_SHA_ENV, None)
         self.clock = patch.object(connector, "_utc_now", return_value=self.now_text)
@@ -80,13 +86,13 @@ class OpenRouterConnectorTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.clock.stop()
         for digest in self.created_authorization_hashes:
-            anchor = PROJECT / "state" / "authorization_anchors" / f"{digest}.json"
-            claim_dir = PROJECT / "state" / "dispatch_claims" / digest
+            anchor = self.state_root / "authorization_anchors" / f"{digest}.json"
+            claim_dir = self.state_root / "dispatch_claims" / digest
             anchor.unlink(missing_ok=True)
             shutil.rmtree(claim_dir, ignore_errors=True)
         for parent in (
-            PROJECT / "state" / "authorization_anchors",
-            PROJECT / "state" / "dispatch_claims",
+            self.state_root / "authorization_anchors",
+            self.state_root / "dispatch_claims",
         ):
             try:
                 parent.rmdir()
@@ -235,8 +241,8 @@ class OpenRouterConnectorTests(unittest.TestCase):
             if path.is_file():
                 chunks.append(path.read_bytes())
         for digest in self.created_authorization_hashes:
-            anchor = PROJECT / "state" / "authorization_anchors" / f"{digest}.json"
-            claim_dir = PROJECT / "state" / "dispatch_claims" / digest
+            anchor = self.state_root / "authorization_anchors" / f"{digest}.json"
+            claim_dir = self.state_root / "dispatch_claims" / digest
             if anchor.is_file():
                 chunks.append(anchor.read_bytes())
             if claim_dir.is_dir():
@@ -342,7 +348,7 @@ class OpenRouterConnectorTests(unittest.TestCase):
                 authorization_path=auth_path,
                 transport=self.fixture(child["model_id"]),
             )
-        self.assertFalse((PROJECT / "state" / "dispatch_claims" / digest).exists())
+        self.assertFalse((self.state_root / "dispatch_claims" / digest).exists())
 
     def test_duplicate_child_is_consumed_before_second_post(self) -> None:
         check, auth_path, _digest = self.prepare_authorization()

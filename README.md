@@ -35,8 +35,10 @@ dissent, and emits deterministic machine plus human reports.
 ```sh
 cd quorum
 python -m venv .venv
-python -m pip install -e ".[mcp]"
-arg-quorum demo --output ./demo-run
+.venv/bin/python -m pip install -e ".[mcp]"          # macOS/Linux
+.venv/bin/arg-quorum demo --output ./demo-run        # macOS/Linux
+# Windows PowerShell: .venv\Scripts\python.exe -m pip install -e ".[mcp]"
+# Windows PowerShell: .venv\Scripts\arg-quorum.exe demo --output .\demo-run
 ```
 
 The demo is intentionally offline: it prepares and verifies the bundled

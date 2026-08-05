@@ -72,10 +72,50 @@ def artifact_hashes() -> dict[str, str]:
     return hashes
 
 
+def verify_receipt() -> int:
+    try:
+        receipt = json.loads(RECEIPT_PATH.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        print(json.dumps({"status": "FAIL_RECEIPT", "error": str(exc)}, indent=2))
+        return 2
+    expected = receipt.get("artifact_sha256")
+    actual = artifact_hashes()
+    if not isinstance(expected, dict):
+        print(json.dumps({"status": "FAIL_RECEIPT", "error": "artifact_sha256 missing"}, indent=2))
+        return 2
+    missing = sorted(set(expected) - set(actual))
+    unexpected = sorted(set(actual) - set(expected))
+    changed = sorted(
+        path for path in set(expected) & set(actual) if expected[path] != actual[path]
+    )
+    checks = receipt.get("checks")
+    pass_state = (
+        receipt.get("status") == EVIDENCE_CEILING
+        and isinstance(checks, list)
+        and bool(checks)
+        and all(isinstance(check, dict) and check.get("passed") is True for check in checks)
+    )
+    result = {
+        "status": "PASS_COMMITTED_RECEIPT" if not (missing or unexpected or changed) and pass_state else "FAIL_RECEIPT",
+        "evidence_ceiling": receipt.get("evidence_ceiling"),
+        "missing": missing,
+        "unexpected": unexpected,
+        "changed": changed,
+        "all_recorded_checks_passed": pass_state,
+        "artifact_count": len(actual),
+    }
+    print(json.dumps(result, indent=2))
+    return 0 if result["status"] == "PASS_COMMITTED_RECEIPT" else 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--write-receipt", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write-receipt", action="store_true")
+    mode.add_argument("--verify-receipt", action="store_true")
     args = parser.parse_args()
+    if args.verify_receipt:
+        return verify_receipt()
     node = shutil.which("node")
     if node is None:
         print("FAIL_LOCAL: node executable not found")

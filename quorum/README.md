@@ -32,19 +32,29 @@ environment and install the CLI plus its two MCP entrypoints:
 
 ```text
 python -m venv .venv
-python -m pip install -e ".[mcp]"
 ```
 
-Run the zero-network demo first:
+Then use the virtual environment's executables directly. On macOS/Linux:
 
 ```text
-arg-quorum demo --output ./demo-run
+.venv/bin/python -m pip install -e ".[mcp]"
+.venv/bin/arg-quorum demo --output ./demo-run
+```
+
+On Windows PowerShell:
+
+```text
+.venv\Scripts\python.exe -m pip install -e ".[mcp]"
+.venv\Scripts\arg-quorum.exe demo --output .\demo-run
 ```
 
 It creates a tiny synthetic artifact, binds its exact bytes, prepares the
 bundled reviewer assignments and handoffs, emits machine and human reports,
 and verifies the whole prepared case. It performs **zero provider calls** and
 does **not** claim that a review or quorum happened.
+
+The remaining examples use `arg-quorum` for readability; activate the virtual
+environment first or substitute the same full executable path.
 
 Prepare one exact public-safe artifact, caller-authored prompt, dated reviewer
 roster, blinded handoffs, and deterministic JSON plus Markdown reports:
@@ -167,6 +177,12 @@ The installed offline MCP stores cases under
 process has a different working directory. Public inputs may come from the
 package tree or current working directory; add other roots explicitly with
 `GEN134_PROOF_INPUT_ROOTS`.
+
+The effectful connector stores single-use authorization anchors, dispatch
+claims, and generation IDs under
+`<current-working-directory>/.agentreleasegate/state` by default. Set
+`GEN134_PROOF_STATE_ROOT` to an explicit writable directory for a service or
+read-only package install. Runtime state is never written into site-packages.
 
 Live authorization validation also requires exact server-side
 `GEN134_REVIEW_AUTHORIZATION_ID` and

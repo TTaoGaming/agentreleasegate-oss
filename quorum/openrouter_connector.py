@@ -28,6 +28,7 @@ except ImportError:  # pragma: no cover - source-first execution
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 ALLOWLIST_PATH = PROJECT_ROOT / "config" / "openrouter-free-allowlist.20260804.json"
+STATE_ROOT_ENV = "GEN134_PROOF_STATE_ROOT"
 ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 ENDPOINT_HOST = "openrouter.ai"
 ENDPOINT_PATH = "/api/v1/chat/completions"
@@ -91,6 +92,19 @@ def _load_allowlist() -> dict[str, Any]:
     if len(ids) != len(set(ids)) or not all(isinstance(value, str) and value.endswith(":free") for value in ids):
         raise DispatchError("invalid exact free-model allowlist")
     return document
+
+
+def _state_root() -> Path:
+    configured = os.environ.get(STATE_ROOT_ENV, "").strip()
+    root = (
+        Path(configured).expanduser()
+        if configured
+        else Path.cwd() / ".agentreleasegate" / "state"
+    )
+    root.mkdir(parents=True, exist_ok=True)
+    if root.is_symlink():
+        raise DispatchError("connector state root must not be a symlink")
+    return root.resolve(strict=True)
 
 
 def _account_pseudonym(allowlist: Mapping[str, Any]) -> str:
@@ -302,7 +316,7 @@ def _load_authorization(case: Path, value: Path | str, preflights: list[dict[str
         raise DispatchError("authorization lacks the exact server-side ID/hash trust anchor")
     if authorization["source_directive_sha256"] == "0" * 64:
         raise DispatchError("authorization source directive hash is unbound")
-    anchor_path = PROJECT_ROOT / "state" / "authorization_anchors" / f"{expected_authorization_sha256}.json"
+    anchor_path = _state_root() / "authorization_anchors" / f"{expected_authorization_sha256}.json"
     _write_stamped_once(anchor_path, {
         "schema_id": "gen134.proof_quorum.openrouter_authorization_anchor.v1",
         "authorization_id": authorization["authorization_id"],
@@ -461,7 +475,7 @@ def _atomic_claim(
     plan = pq._load_plan(case)
     authorization_sha256 = pq.sha256_file(authorization_path)
     path = (
-        PROJECT_ROOT / "state" / "dispatch_claims" / authorization_sha256
+        _state_root() / "dispatch_claims" / authorization_sha256
         / f"{child['assignment_id']}.json"
     )
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -703,7 +717,7 @@ def _claim_generation_id(
     if execution_mode != "LIVE_FIXED_HTTPS":
         return
     generation_key = pq.sha256_bytes(generation_id.encode("utf-8"))
-    path = PROJECT_ROOT / "state" / "generation_ids" / f"{generation_key}.json"
+    path = _state_root() / "generation_ids" / f"{generation_key}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     record = pq.stamp_document({
         "schema_id": "gen134.proof_quorum.openrouter_generation_claim.v1",
@@ -951,5 +965,5 @@ def dispatch_one(
 
 __all__ = [
     "DispatchError", "ENDPOINT", "FIXTURE_CLAIM", "FixtureTransport",
-    "FixedHttpsTransport", "LIVE_CLAIM", "dispatch_one", "preflight",
+    "FixedHttpsTransport", "LIVE_CLAIM", "STATE_ROOT_ENV", "dispatch_one", "preflight",
 ]
