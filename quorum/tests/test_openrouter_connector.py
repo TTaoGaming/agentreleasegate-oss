@@ -314,6 +314,7 @@ class OpenRouterConnectorTests(unittest.TestCase):
             [{"id": "context-compression", "enabled": False}],
             request.get("plugins"),
         )
+        self.assertEqual({"exclude": True}, request.get("reasoning"))
 
     def test_fixture_posts_once_but_has_zero_identity_weight(self) -> None:
         result, transport, _child = self.dispatch_fixture()
@@ -325,6 +326,43 @@ class OpenRouterConnectorTests(unittest.TestCase):
         self.assertEqual("FIXTURE_SIMULATED", review["reviewer"]["carrier_identity"]["mode"])
         self.assertFalse(review["eligible_for_quorum"])
 
+    def test_dispatch_transmits_fixed_headers_and_bound_request(self) -> None:
+        check, auth_path, _digest = self.prepare_authorization()
+        child = check["assignments"][0]
+        transport = self.fixture(child["model_id"])
+        with patch.object(transport, "post", wraps=transport.post) as post:
+            result = connector.dispatch_one(
+                case_dir=self.case,
+                assignment_id=child["assignment_id"],
+                authorization_path=auth_path,
+                transport=transport,
+            )
+        sent_body, sent_headers, _sent_key = post.call_args.args
+        self.assertEqual("enabled", sent_headers["X-OpenRouter-Metadata"])
+        self.assertEqual("false", sent_headers["X-OpenRouter-Cache"])
+        self.assertEqual(child["request_body_sha256"], pq.sha256_bytes(sent_body))
+        self.assertEqual({"exclude": True}, json.loads(sent_body)["reasoning"])
+        self.assertEqual(1, post.call_count)
+        self.assertEqual(
+            "LOCAL_FIXTURE_SIMULATION_ADMITTED_ZERO_IDENTITY_WEIGHT",
+            result["state"],
+        )
+
+    def test_exposed_reasoning_is_rejected_without_raw_persistence(self) -> None:
+        assignment_id = self.openrouter_assignment_ids()[0]
+        model = v2._route_maps(self.case)[0][assignment_id]["model_id"]
+        payload = json.loads(self.response(model))
+        payload["choices"][0]["message"]["reasoning"] = "private hidden trace"
+        body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        result, transport, _child = self.dispatch_fixture(body=body)
+        self.assertEqual(1, transport.posts)
+        self.assertEqual("HOLD_POST_RESPONSE_PROCESSING_FAILED", result["state"])
+        self.assertIn("chain-of-thought", result["error"])
+        self.assertEqual([], list((self.case / "dispatch" / "raw_http").glob("*.json")))
+        outcome = pq._read_json(self.case / result["outcome_path"])
+        self.assertIsNone(outcome["raw_http_body_path"])
+        self.assertEqual(pq.sha256_bytes(body), outcome["raw_http_body_sha256"])
+        self.assertNotIn(b"private hidden trace", self.all_persisted_bytes())
     def test_arbitrary_transport_is_rejected_before_post(self) -> None:
         check, auth_path, _digest = self.prepare_authorization()
         child = check["assignments"][0]

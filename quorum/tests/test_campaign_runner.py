@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 import unittest
@@ -15,6 +16,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import campaign_runner as runner
 import campaign_report as reports
+import openrouter_connector as connector
 import multisubstrate_v2 as v2
 import proof_quorum as pq
 
@@ -84,6 +86,39 @@ class CampaignRunnerTests(unittest.TestCase):
                 entrypoints=["PROOF.md"],
             )
 
+    def test_full_openrouter_preflight_is_exact_verified_extension(self) -> None:
+        self.prepare()
+        original = self.fingerprint()
+        with patch.dict(
+            os.environ,
+            {"GEN134_OPENROUTER_ACCOUNT_PSEUDONYM": "openrouter.test.primary"},
+        ):
+            check = connector.preflight(case_dir=self.case)
+        self.assertEqual("PREFLIGHT_PASS_AUTHORIZATION_REQUIRED", check["state"])
+        self.assertEqual(6, len(check["assignments"]))
+        self.assertEqual(13, len(list((self.case / "dispatch").rglob("*.*"))))
+        after = self.fingerprint()
+        for path, identity in original.items():
+            self.assertEqual(identity, after[path])
+        self.assertEqual("SUPPRESSED_IDEMPOTENT", self.prepare()["state"])
+        self.assertEqual(
+            "PREPARED_WHOLE_CASE_VERIFIED",
+            reports.verify_prepare_reports(
+                self.case / "reports", case_dir=self.case
+            )["state"],
+        )
+
+        request_path = self.case / check["assignments"][0]["request_body_path"]
+        request_bytes = request_path.read_bytes()
+        request_path.write_bytes(request_bytes + b" ")
+        with self.assertRaisesRegex(pq.QuorumError, "exact output inventory changed"):
+            self.prepare()
+        request_path.write_bytes(request_bytes)
+
+        rogue = self.case / "dispatch" / "rogue.json"
+        rogue.write_text("{}\n", encoding="utf-8")
+        with self.assertRaisesRegex(pq.QuorumError, "exact output inventory changed"):
+            self.prepare()
     def test_changed_input_conflicts_and_failed_export_leaves_no_final_case(self) -> None:
         self.prepare()
         before = self.fingerprint()
