@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import datetime as dt
 import json
@@ -433,6 +433,22 @@ class OpenRouterConnectorTests(unittest.TestCase):
         self.assertIsNotNone(result["outcome_path"])
         self.assertTrue((self.case / result["outcome_path"]).is_file())
 
+    def test_provider_specific_endpoint_label_is_accepted_without_identity_inflation(self) -> None:
+        assignment_id = self.openrouter_assignment_ids()[0]
+        model = v2._route_maps(self.case)[0][assignment_id]["model_id"]
+        payload = json.loads(self.response(model))
+        payload["openrouter_metadata"]["endpoints"]["available"][0]["model"] = (
+            "provider-specific-endpoint-label"
+        )
+        fields = connector._response_fields(
+            raw=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+            status=200,
+            headers={"x-generation-id": "gen-fixture-1"},
+            requested_model=model,
+            review_contract_version="v2",
+        )
+        self.assertEqual(model, fields["returned_model"])
+        self.assertEqual(1, fields["selected_endpoint_count"])
     def test_malformed_router_attempt_returns_durable_hold(self) -> None:
         assignment_id = self.openrouter_assignment_ids()[0]
         model = v2._route_maps(self.case)[0][assignment_id]["model_id"]

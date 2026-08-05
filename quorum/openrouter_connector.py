@@ -691,8 +691,9 @@ def _response_fields(
         if isinstance(row, dict) and row.get("selected") is True
     ]
     selected_count = len(selected)
-    if selected_count != 1 or selected[0].get("model") != requested_model:
-        raise DispatchError("router did not report exactly one exact-model selected endpoint")
+    selected_model = selected[0].get("model") if selected_count == 1 else None
+    if selected_count != 1 or not isinstance(selected_model, str) or not selected_model:
+        raise DispatchError("router did not report exactly one named selected endpoint")
     pipeline = metadata.get("pipeline", [])
     if not isinstance(pipeline, list):
         raise DispatchError("router pipeline metadata is malformed")
