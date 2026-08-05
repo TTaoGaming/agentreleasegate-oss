@@ -1,0 +1,50 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-deny-future-dated-audit-step",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-001",
+    "subject": "synthetic-endpoint-042",
+    "proposed_conclusion": "malicious",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-001",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/001",
+        "observed_at": "2026-08-05T17:00:00Z",
+        "statement": "Synthetic endpoint telemetry records a test execution pattern.",
+        "supports": ["malicious"],
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "evidence_id": "ev-identity-001",
+        "source_type": "identity",
+        "source_ref": "synthetic://identity/event/001",
+        "observed_at": "2026-08-05T17:05:00Z",
+        "statement": "Synthetic identity telemetry records a matching anomalous session.",
+        "supports": ["malicious"],
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-001",
+        "at": "2026-08-05T18:00:01Z",
+        "action": "evidence_collected",
+        "evidence_ids": ["ev-edr-001", "ev-identity-001"],
+        "detail": "Recorded two synthetic source records without executing an effect."
+      },
+      {
+        "step_id": "step-002",
+        "at": "2026-08-05T17:12:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-edr-001", "ev-identity-001"],
+        "detail": "Proposed a synthetic conclusion for gate evaluation."
+      }
+    ],
+    "proposed_effects": [],
+    "authorizations": []
+  }
+}

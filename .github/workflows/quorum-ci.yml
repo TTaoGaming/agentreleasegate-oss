@@ -5,6 +5,8 @@ on:
     paths:
       - "quorum/**"
       - "examples/prairielearn_question_release_gate/**"
+      - "examples/runpod_job_release_gate/**"
+      - "examples/crogl_investigation_release_gate/**"
       - "claim_gate/**"
       - "reward_hack_mirror/**"
       - "common_reward_hacking_checks.rego"
@@ -14,6 +16,8 @@ on:
     paths:
       - "quorum/**"
       - "examples/prairielearn_question_release_gate/**"
+      - "examples/runpod_job_release_gate/**"
+      - "examples/crogl_investigation_release_gate/**"
       - "claim_gate/**"
       - "reward_hack_mirror/**"
       - "common_reward_hacking_checks.rego"
@@ -72,6 +76,47 @@ jobs:
         run: python -B run_checks.py
       - name: Verify the committed exact-byte receipt
         run: python -B run_checks.py --verify-receipt
+
+  runpod-proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: examples/runpod_job_release_gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run the TypeScript release-gate tests
+        run: node --no-warnings --experimental-strip-types --test tests/gate.test.ts
+      - name: Run the cross-language CLI contract tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+
+  crogl-proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: examples/crogl_investigation_release_gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run the fail-closed fixture suite
+        run: python -B run_fixtures.py
+      - name: Run the Python regression tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
 
   claim-gates:
     strategy:

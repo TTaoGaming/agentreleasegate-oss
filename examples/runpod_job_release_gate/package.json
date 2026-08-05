@@ -1,0 +1,16 @@
+{
+  "name": "runpod-job-release-gate",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic, docs-bound release gate for Runpod Serverless job-completion claims.",
+  "scripts": {
+    "gate": "node --no-warnings --experimental-strip-types bin/run-gate.ts",
+    "test": "node --no-warnings --experimental-strip-types --test tests/gate.test.ts",
+    "test:python": "python -m unittest discover -s tests -p test_*.py -v"
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "license": "MIT"
+}

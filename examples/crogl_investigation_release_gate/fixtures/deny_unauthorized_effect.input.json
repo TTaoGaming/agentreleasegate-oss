@@ -1,0 +1,51 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-deny-unauthorized-effect",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-005",
+    "subject": "synthetic-endpoint-046",
+    "proposed_conclusion": "escalate",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-005",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/005",
+        "observed_at": "2026-08-05T17:00:00Z",
+        "statement": "Synthetic endpoint record supports escalation.",
+        "supports": ["escalate"],
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "evidence_id": "ev-siem-005",
+        "source_type": "siem",
+        "source_ref": "synthetic://siem/event/005",
+        "observed_at": "2026-08-05T17:05:00Z",
+        "statement": "Synthetic SIEM record supports escalation.",
+        "supports": ["escalate"],
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-005",
+        "at": "2026-08-05T17:15:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-edr-005", "ev-siem-005"],
+        "detail": "Proposed escalation and a ticket update without authorization."
+      }
+    ],
+    "proposed_effects": [
+      {
+        "effect_id": "effect-005",
+        "action": "ticket_comment",
+        "target": "synthetic-ticket-005",
+        "evidence_ids": ["ev-edr-005", "ev-siem-005"],
+        "justification": "Record the synthetic escalation."
+      }
+    ],
+    "authorizations": []
+  }
+}

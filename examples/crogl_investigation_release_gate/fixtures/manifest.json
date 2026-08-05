@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {"name": "pass_supported_no_effect", "file": "pass_supported_no_effect.input.json", "decision": "PASS", "reason_code": "LOCAL_RULES_SATISFIED"},
+    {"name": "pass_authorized_ticket_comment", "file": "pass_authorized_ticket_comment.input.json", "decision": "PASS", "reason_code": "LOCAL_RULES_SATISFIED"},
+    {"name": "deny_audit_empty_evidence_ids", "file": "deny_audit_empty_evidence_ids.input.json", "decision": "DENY", "reason_code": "INVALID_INPUT"},
+    {"name": "deny_future_dated_audit_step", "file": "deny_future_dated_audit_step.input.json", "decision": "DENY", "reason_code": "INVALID_INPUT"},
+    {"name": "deny_unsupported_conclusion", "file": "deny_unsupported_conclusion.input.json", "decision": "DENY", "reason_code": "UNSUPPORTED_CONCLUSION"},
+    {"name": "hold_missing_evidence", "file": "hold_missing_evidence.input.json", "decision": "HOLD", "reason_code": "MISSING_EVIDENCE"},
+    {"name": "deny_unauthorized_effect", "file": "deny_unauthorized_effect.input.json", "decision": "DENY", "reason_code": "UNAUTHORIZED_EFFECT"},
+    {"name": "hold_stale_evidence", "file": "hold_stale_evidence.input.json", "decision": "HOLD", "reason_code": "STALE_EVIDENCE"},
+    {"name": "hold_absent_audit_trail", "file": "hold_absent_audit_trail.input.json", "decision": "HOLD", "reason_code": "ABSENT_AUDIT_TRAIL"},
+    {"name": "hold_conflicting_evidence", "file": "hold_conflicting_evidence.input.json", "decision": "HOLD", "reason_code": "CONFLICTING_EVIDENCE"},
+    {"name": "hold_high_impact_human_review", "file": "hold_high_impact_human_review.input.json", "decision": "HOLD", "reason_code": "HIGH_IMPACT_HUMAN_REVIEW_REQUIRED"}
+  ]
+}

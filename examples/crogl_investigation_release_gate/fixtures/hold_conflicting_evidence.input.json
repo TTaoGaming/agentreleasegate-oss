@@ -1,0 +1,43 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-hold-conflicting-evidence",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-008",
+    "subject": "synthetic-endpoint-049",
+    "proposed_conclusion": "malicious",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-008",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/008",
+        "observed_at": "2026-08-05T17:00:00Z",
+        "statement": "Synthetic endpoint evidence supports malicious classification.",
+        "supports": ["malicious"],
+        "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+      },
+      {
+        "evidence_id": "ev-analyst-008",
+        "source_type": "analyst",
+        "source_ref": "synthetic://analyst/note/008",
+        "observed_at": "2026-08-05T17:05:00Z",
+        "statement": "Synthetic analyst evidence supports benign classification.",
+        "supports": ["benign"],
+        "sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-008",
+        "at": "2026-08-05T17:15:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-edr-008", "ev-analyst-008"],
+        "detail": "Recorded unresolved conflict between two synthetic sources."
+      }
+    ],
+    "proposed_effects": [],
+    "authorizations": []
+  }
+}

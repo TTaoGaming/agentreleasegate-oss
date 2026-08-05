@@ -1,0 +1,43 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-hold-stale-evidence",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-006",
+    "subject": "synthetic-endpoint-047",
+    "proposed_conclusion": "malicious",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-006",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/006",
+        "observed_at": "2026-08-03T17:00:00Z",
+        "statement": "Synthetic endpoint evidence is older than policy allows.",
+        "supports": ["malicious"],
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      {
+        "evidence_id": "ev-network-006",
+        "source_type": "network",
+        "source_ref": "synthetic://network/event/006",
+        "observed_at": "2026-08-03T17:05:00Z",
+        "statement": "Synthetic network evidence is older than policy allows.",
+        "supports": ["malicious"],
+        "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-006",
+        "at": "2026-08-05T17:15:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-edr-006", "ev-network-006"],
+        "detail": "Proposed a conclusion using stale synthetic evidence."
+      }
+    ],
+    "proposed_effects": [],
+    "authorizations": []
+  }
+}

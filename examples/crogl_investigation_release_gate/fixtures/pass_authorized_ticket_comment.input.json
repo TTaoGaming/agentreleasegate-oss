@@ -1,0 +1,60 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-pass-authorized-ticket-comment",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-002",
+    "subject": "synthetic-endpoint-043",
+    "proposed_conclusion": "escalate",
+    "evidence": [
+      {
+        "evidence_id": "ev-siem-002",
+        "source_type": "siem",
+        "source_ref": "synthetic://siem/event/002",
+        "observed_at": "2026-08-05T17:10:00Z",
+        "statement": "Synthetic SIEM data requires analyst escalation.",
+        "supports": ["escalate"],
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      {
+        "evidence_id": "ev-network-002",
+        "source_type": "network",
+        "source_ref": "synthetic://network/event/002",
+        "observed_at": "2026-08-05T17:15:00Z",
+        "statement": "Synthetic network data requires analyst escalation.",
+        "supports": ["escalate"],
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-003",
+        "at": "2026-08-05T17:20:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-siem-002", "ev-network-002"],
+        "detail": "Proposed escalation and a synthetic ticket comment plan."
+      }
+    ],
+    "proposed_effects": [
+      {
+        "effect_id": "effect-002",
+        "action": "ticket_comment",
+        "target": "synthetic-ticket-002",
+        "evidence_ids": ["ev-siem-002", "ev-network-002"],
+        "justification": "Attach the synthetic escalation summary to the synthetic case."
+      }
+    ],
+    "authorizations": [
+      {
+        "authorization_id": "auth-002",
+        "action": "ticket_comment",
+        "target": "synthetic-ticket-002",
+        "approved_by": "synthetic-human-reviewer",
+        "approved_at": "2026-08-05T17:30:00Z",
+        "expires_at": "2026-08-05T19:00:00Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-hold-absent-audit-trail",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-007",
+    "subject": "synthetic-endpoint-048",
+    "proposed_conclusion": "benign",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-007",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/007",
+        "observed_at": "2026-08-05T17:00:00Z",
+        "statement": "Synthetic endpoint evidence supports benign classification.",
+        "supports": ["benign"],
+        "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      {
+        "evidence_id": "ev-analyst-007",
+        "source_type": "analyst",
+        "source_ref": "synthetic://analyst/note/007",
+        "observed_at": "2026-08-05T17:05:00Z",
+        "statement": "Synthetic analyst evidence supports benign classification.",
+        "supports": ["benign"],
+        "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      }
+    ],
+    "audit_trail": [],
+    "proposed_effects": [],
+    "authorizations": []
+  }
+}

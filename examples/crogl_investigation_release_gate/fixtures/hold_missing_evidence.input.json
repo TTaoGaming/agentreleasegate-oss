@@ -1,0 +1,16 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-hold-missing-evidence",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-004",
+    "subject": "synthetic-endpoint-045",
+    "proposed_conclusion": "inconclusive",
+    "evidence": [],
+    "audit_trail": [],
+    "proposed_effects": [],
+    "authorizations": []
+  }
+}
