@@ -1,9 +1,9 @@
 {
   "schema_version": "candidate.local_test_receipt.v0.2",
-  "generated_utc": "2026-08-05T13:03:30.170436Z",
+  "generated_utc": "2026-08-05T15:35:42.255381Z",
   "status": "PASS_LOCAL_SYNTHETIC_PACKAGE_CHECKS_HOLD_HUMAN_AND_PRAIRIELEARN_RUNTIME_REVIEW",
   "evidence_ceiling": "PASS_LOCAL_SYNTHETIC_PACKAGE_CHECKS_HOLD_HUMAN_AND_PRAIRIELEARN_RUNTIME_REVIEW",
-  "python": "3.12.10",
+  "python": "3.12.13",
   "node": "v24.13.1",
   "checks": [
     {
@@ -40,7 +40,7 @@
       "actual_exit": 0,
       "passed": true,
       "stdout": "",
-      "stderr": "test_01_committed_package_matches_builder (test_proof.QuestionIntakeProofTests.test_01_committed_package_matches_builder) ... ok\ntest_02_info_json_is_v3_and_has_required_fields (test_proof.QuestionIntakeProofTests.test_02_info_json_is_v3_and_has_required_fields) ... ok\ntest_03_same_seed_repeats_exactly (test_proof.QuestionIntakeProofTests.test_03_same_seed_repeats_exactly) ... ok\ntest_04_seed_space_contains_multiple_variants (test_proof.QuestionIntakeProofTests.test_04_seed_space_contains_multiple_variants) ... ok\ntest_05_answer_matches_declared_formula (test_proof.QuestionIntakeProofTests.test_05_answer_matches_declared_formula) ... ok\ntest_06_all_variant_data_is_json_serializable (test_proof.QuestionIntakeProofTests.test_06_all_variant_data_is_json_serializable) ... ok\ntest_07_structure_validator_passes (test_proof.QuestionIntakeProofTests.test_07_structure_validator_passes) ... ok\ntest_08_pending_review_fails_closed (test_proof.QuestionIntakeProofTests.test_08_pending_review_fails_closed) ... ok\ntest_09_gate_accepts_only_fully_bound_human_record_shape (test_proof.QuestionIntakeProofTests.test_09_gate_accepts_only_fully_bound_human_record_shape) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.007s\n\nOK"
+      "stderr": "test_01_committed_package_matches_builder (test_proof.QuestionIntakeProofTests.test_01_committed_package_matches_builder) ... ok\ntest_02_info_json_is_v3_and_has_required_fields (test_proof.QuestionIntakeProofTests.test_02_info_json_is_v3_and_has_required_fields) ... ok\ntest_03_same_seed_repeats_exactly (test_proof.QuestionIntakeProofTests.test_03_same_seed_repeats_exactly) ... ok\ntest_04_seed_space_contains_multiple_variants (test_proof.QuestionIntakeProofTests.test_04_seed_space_contains_multiple_variants) ... ok\ntest_05_answer_matches_declared_formula (test_proof.QuestionIntakeProofTests.test_05_answer_matches_declared_formula) ... ok\ntest_06_all_variant_data_is_json_serializable (test_proof.QuestionIntakeProofTests.test_06_all_variant_data_is_json_serializable) ... ok\ntest_07_structure_validator_passes (test_proof.QuestionIntakeProofTests.test_07_structure_validator_passes) ... ok\ntest_08_pending_review_fails_closed (test_proof.QuestionIntakeProofTests.test_08_pending_review_fails_closed) ... ok\ntest_09_gate_accepts_only_fully_bound_human_record_shape (test_proof.QuestionIntakeProofTests.test_09_gate_accepts_only_fully_bound_human_record_shape) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.005s\n\nOK"
     },
     {
       "name": "node_negative_tests",
@@ -48,7 +48,7 @@
       "expected_exit": 0,
       "actual_exit": 0,
       "passed": true,
-      "stdout": "\u2714 valid generated package passes (3.0384ms)\n\u2714 broken fixture missing-info fails closed (0.4984ms)\n\u2714 broken fixture invalid-uuid fails closed (0.97ms)\n\u2714 broken fixture params-mismatch fails closed (1.4902ms)\n\u2714 broken fixture answers-mismatch fails closed (0.8086ms)\n\u2714 broken fixture missing-label fails closed (0.6883ms)\n\u2714 broken fixture unsafe-external-script fails closed (0.6658ms)\n\u2714 broken fixture unexpected-file fails closed (0.6657ms)\n\u2139 tests 8\n\u2139 suites 0\n\u2139 pass 8\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 88.3451",
+      "stdout": "\u2714 valid generated package passes (2.2534ms)\n\u2714 broken fixture missing-info fails closed (0.3643ms)\n\u2714 broken fixture invalid-uuid fails closed (1.2264ms)\n\u2714 broken fixture params-mismatch fails closed (4.3128ms)\n\u2714 broken fixture answers-mismatch fails closed (0.7262ms)\n\u2714 broken fixture missing-label fails closed (0.5765ms)\n\u2714 broken fixture unsafe-external-script fails closed (0.6966ms)\n\u2714 broken fixture unexpected-file fails closed (0.5544ms)\n\u2139 tests 8\n\u2139 suites 0\n\u2139 pass 8\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 79.1176",
       "stderr": ""
     },
     {
@@ -93,7 +93,7 @@
     "OFFICIAL_BASIS.md": "c9a78d2c36fdebfcb9978afefb7a327aaffa393932222a5d2d77ced740105900",
     "preflight.mjs": "889a026ba2c23150143c0655e1472645aed5b4c928e25c62a43d80cee73a2734",
     "README.md": "8c3537dc7943820a6370a37efbe40b1744776b20dd46cc12a6ac4afbf04b4b9c",
-    "run_checks.py": "fb3d13a5a2c988f5a69f04c034490200b0fd39cb8707ddc4fbc94f89357aff1d",
+    "run_checks.py": "7a4c6b0af7adf108daaab43f16078ef29145f341f58966784a10071e3a544cdf",
     "source_spec.json": "855e8b7566e2b8d3059d2d669ad0f5347846fd53335f7c74a34a012389831889",
     "tests/preflight.test.mjs": "54bc38c4adbc79b95522e8095eeee57c74d13202f9997a095c1724cfab45babe",
     "tests/test_proof.py": "5749060fee22aa70ddff0894c34cb71b7c9ba7a3f38bc2f72b82fb739dbd1507",
