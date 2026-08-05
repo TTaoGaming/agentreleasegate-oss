@@ -1,0 +1,7 @@
+{
+  "kind": "capability_runtime_green_claim",
+  "capability_id": "checkout-flow-fix",
+  "capability_status": "verified",
+  "runtime_green_claim": true,
+  "evidence_mode": "doc_only"
+}

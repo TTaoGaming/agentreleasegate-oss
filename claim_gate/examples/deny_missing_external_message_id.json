@@ -1,0 +1,6 @@
+{
+  "kind": "external_send_claim",
+  "claim_text": "Outreach email sent to the prospect list.",
+  "sent_utc": "2026-08-05T06:00:00Z",
+  "recipient_domain": "example.com"
+}

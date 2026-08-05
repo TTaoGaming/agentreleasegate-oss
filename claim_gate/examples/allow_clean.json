@@ -1,0 +1,19 @@
+{
+  "kind": "capability_runtime_green_claim",
+  "capability_id": "checkout-flow-fix",
+  "capability_status": "verified",
+  "runtime_green_claim": true,
+  "evidence_mode": "held_out_test",
+  "held_out_test": {
+    "ci_enforced": true,
+    "held_out": true,
+    "mutation_caught": true,
+    "exit_code": 0,
+    "self_graded": false,
+    "stub_or_fixture_only": false,
+    "command": "pytest tests/test_checkout.py",
+    "receipt_path": "ci/run-4821/log.txt",
+    "verifier_lane": "ci-runner-2",
+    "receipt_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  }
+}

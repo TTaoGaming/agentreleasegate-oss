@@ -40,6 +40,10 @@ full loop and the standing order to paste into your agent's system prompt.
   — the same idea as `reward_hack_mirror`, expressed as a runnable
   [Open Policy Agent](https://www.openpolicyagent.org/) policy instead —
   use this one if you already run OPA in CI.
+- **[`claim_gate/`](claim_gate/)** — a smaller, two-check CLI over the same
+  root `common_reward_hacking_checks.rego` policy: one JSON claim file in,
+  `ALLOW`/`DENY` out, with an OPA engine and a zero-dependency pure-Python
+  fallback that are verified to agree.
 - **[`examples/outreach-fire-window-skill.md`](examples/outreach-fire-window-skill.md)**
   — a real "agent skill" definition (the kind of structured, reusable
   instruction file we use to keep our own agents from claiming an email
