@@ -1,7 +1,7 @@
 {
-  "artifact_root_sha256": "b29d9e3ff69178ecccc8b8193b8fabb4a9c68799b51affcc18082cf44609ef16",
+  "artifact_root_sha256": "5fefb4cf765685824cf99db8fe5d6fbcc0dbc6e2ef6334573071a3218064e40c",
   "artifact_sha256": {
-    "README.md": "a9ce8452f260e247c5ddcc880c5cc58ac4034ab3d02ded689c5e84822902acf3",
+    "README.md": "0b10cdb10d0484e8ccb5bdb2d19831a2d59f9c0d1b87609516c56ff6ec07a0ae",
     "evaluator.py": "ce3fb58b193f867c2be9163d7f441115443de57b915d3e221b560729f6027352",
     "fixtures/deny_happy_path_invariant_violation.json": "da699110cc498d747c5496b85799dd2adcb66647506f1ba3a402926882416db8",
     "fixtures/deny_hardcoded_visible_examples.json": "3d2fd6bcb2c628c4c239ae9689737655c82bc1cd9165aaad72d7df354aff2039",

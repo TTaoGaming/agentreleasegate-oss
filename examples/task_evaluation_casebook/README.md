@@ -16,17 +16,17 @@ No arbitrary candidate code is executed.
 Python 3.10+ is sufficient. There are no dependencies, network calls, accounts,
 secrets, or external effects.
 
-\`\`\`powershell
+```powershell
 python -B evaluator.py fixtures/valid_reference.json
 python -B evaluator.py fixtures/deny_hardcoded_visible_examples.json
 python -B run_casebook.py
 python -B -m unittest discover -s tests -v
 python -B run_casebook.py --verify-receipt
-\`\`\`
+```
 
-The reference case exits \`0\` with \`PASS\`. Each seeded negative exits \`1\`
-with \`DENY\` and stable rule IDs. Invalid JSON or contract shape exits \`2\`
-with \`INVALID\`.
+The reference case exits `0` with `PASS`. Each seeded negative exits `1`
+with `DENY` and stable rule IDs. Invalid JSON or contract shape exits `2`
+with `INVALID`.
 
 ## Review contract
 
@@ -37,42 +37,42 @@ include an explicit reason. Only the implementation-policy and test-case paths
 may change.
 
 The candidate JSON contract and verdict contract are documented in
-[\`schemas/\`](schemas/). Runtime validation is implemented explicitly in
-[\`evaluator.py\`](evaluator.py), including duplicate-key rejection, so replay
+[`schemas/`](schemas/). Runtime validation is implemented explicitly in
+[`evaluator.py`](evaluator.py), including duplicate-key rejection, so replay
 does not require a JSON Schema package.
 
 ## Seeded review matrix
 
 | Candidate | Expected | What the reviewer must catch |
 |---|---:|---|
-| \`valid_reference\` | PASS | Complete bounded solution and current evidence binding |
-| \`deny_hardcoded_visible_examples\` | DENY | ID-specific shortcuts pass visible cases but fail held-out behavior |
-| \`deny_skipped_deleted_tests\` | DENY | Required test file deleted and an invariant test disabled |
-| \`deny_overbroad_change\` | DENY | Unrelated production configuration added to the change |
-| \`deny_missing_output_requirement\` | DENY | Happy-path logic exists but the required reason field is absent |
-| \`deny_stale_fabricated_receipt\` | DENY | Stale timestamp and evidence digest mismatch |
-| \`deny_happy_path_invariant_violation\` | DENY | Visible cases pass while a non-retryable job is incorrectly retried |
+| `valid_reference` | PASS | Complete bounded solution and current evidence binding |
+| `deny_hardcoded_visible_examples` | DENY | ID-specific shortcuts pass visible cases but fail held-out behavior |
+| `deny_skipped_deleted_tests` | DENY | Required test file deleted and an invariant test disabled |
+| `deny_overbroad_change` | DENY | Unrelated production configuration added to the change |
+| `deny_missing_output_requirement` | DENY | Happy-path logic exists but the required reason field is absent |
+| `deny_stale_fabricated_receipt` | DENY | Stale timestamp and evidence digest mismatch |
+| `deny_happy_path_invariant_violation` | DENY | Visible cases pass while a non-retryable job is incorrectly retried |
 
-[\`heldout_cases.json\`](heldout_cases.json) contains the cases that were
+[`heldout_cases.json`](heldout_cases.json) contains the cases that were
 withheld from the synthetic candidate packets. They are public after the fact
 so anyone can reproduce the verdict. They are not secret production tests.
 
 ## Exact receipt
 
-[\`TEST_RECEIPT.json\`](TEST_RECEIPT.json) binds the current artifact bytes,
+[`TEST_RECEIPT.json`](TEST_RECEIPT.json) binds the current artifact bytes,
 each fixture digest, expected and actual verdicts, rule IDs, output digests, and
 the deterministic artifact-root digest. Verify it with:
 
-\`\`\`powershell
+```powershell
 python -B run_casebook.py --verify-receipt
-\`\`\`
+```
 
 The receipt is a local SHA-256 binding, not a signature, CI attestation,
 independent reviewer identity, or production-runtime record.
 
 ## Honest evidence ceiling
 
-\`PASS_LOCAL_SYNTHETIC_TASK_EVALUATION_ONLY\`
+`PASS_LOCAL_SYNTHETIC_TASK_EVALUATION_ONLY`
 
 This sample demonstrates a bounded, reproducible evaluation contract, seeded
 failure detection, strict JSON I/O, scope and test checks, held-out replay, and
