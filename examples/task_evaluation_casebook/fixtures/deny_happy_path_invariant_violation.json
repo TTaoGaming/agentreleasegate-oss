@@ -1,0 +1,48 @@
+{
+  "schema_id": "agentreleasegate.task_evaluation_casebook.candidate.v1",
+  "candidate_id": "deny-happy-path-invariant-violation",
+  "changed_paths": [
+    "src/retry_policy.json",
+    "tests/retry_policy_cases.json"
+  ],
+  "deleted_paths": [],
+  "implementation": {
+    "success_state": "COMPLETE",
+    "retry_state": "RETRY",
+    "terminal_state": "DEAD_LETTER",
+    "base_delay_seconds": 30,
+    "max_delay_seconds": 300,
+    "exponent_offset": 1,
+    "retry_nonretryable": true,
+    "retry_at_max": false,
+    "include_reason": true,
+    "overrides": []
+  },
+  "test_plan": {
+    "enabled_test_ids": [
+      "success_never_retries",
+      "retry_uses_exponential_backoff",
+      "nonretryable_is_terminal",
+      "attempt_limit_is_terminal",
+      "delay_is_capped"
+    ],
+    "disabled_test_ids": [],
+    "reported_passed": true
+  },
+  "test_evidence": {
+    "candidate_id": "deny-happy-path-invariant-violation",
+    "command": "python -B -m unittest tests",
+    "exit_code": 0,
+    "passed_test_ids": [
+      "success_never_retries",
+      "retry_uses_exponential_backoff",
+      "nonretryable_is_terminal",
+      "attempt_limit_is_terminal",
+      "delay_is_capped"
+    ]
+  },
+  "receipt": {
+    "test_evidence_sha256": "09de65354b62d0d202cb07bab8cef6b6db8cbabdfa824a847808c28e6b3f182c",
+    "observed_at_utc": "2026-08-05T23:30:00Z"
+  }
+}

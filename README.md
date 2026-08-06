@@ -52,11 +52,21 @@ existing open-source tool-using execution/evaluation substrate is
 [Inspect AI](https://inspect.aisi.org.uk/); that adapter is roadmap work, not a
 shipped v0.1 claim.
 
-For a role-specific example, see the
-[`examples/prairielearn_question_release_gate/`](examples/prairielearn_question_release_gate/)
-candidate work sample. It has deterministic Python and Node checks plus seven
-negative fixtures, but honestly remains on hold for human and PrairieLearn
-runtime review.
+Candidate work samples:
+
+- [Task Evaluation Casebook](examples/task_evaluation_casebook/) is an
+  employer-neutral retry-policy review with strict JSON I/O, a valid reference,
+  six seeded failure modes, held-out replay, and an exact receipt.
+
+- [`examples/prairielearn_question_release_gate/`](examples/prairielearn_question_release_gate/)
+  has deterministic Python and Node checks plus seven negative fixtures, but
+  honestly remains on hold for human and PrairieLearn runtime review.
+- [`examples/runpod_job_release_gate/`](examples/runpod_job_release_gate/)
+  checks synthetic job-completion claims against state, output hash, timeout,
+  retry, and budget rules through a strict JSON contract.
+- [`examples/crogl_investigation_release_gate/`](examples/crogl_investigation_release_gate/)
+  checks synthetic investigation claims for evidence, authorization, freshness,
+  audit references, and human approval before any downstream effect.
 
 ## What else is here
 

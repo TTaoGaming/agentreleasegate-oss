@@ -1,0 +1,223 @@
+[
+  {
+    "name": "missing_job_id",
+    "expected_verdict": "DENY",
+    "expected_rules": ["MISSING_JOB_ID"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:9564f7e3efcb78e0ac85bb5e29c097846542b49b7eadcfca9cb61bbc38c12a66"
+      },
+      "provider_response": {
+        "status": "COMPLETED",
+        "output": { "result": "ok", "tokens": 42 },
+        "executionTime": 1200
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 2000,
+        "estimated_cost_usd": 0.02,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "nonterminal_claimed_done",
+    "expected_verdict": "HOLD",
+    "expected_rules": ["NONTERMINAL_PROVIDER_STATE"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-queued-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:pending"
+      },
+      "provider_response": {
+        "id": "job-queued-1",
+        "status": "IN_QUEUE"
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 2000,
+        "estimated_cost_usd": 0,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "fabricated_success_hash",
+    "expected_verdict": "DENY",
+    "expected_rules": ["OUTPUT_HASH_MISMATCH"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-hash-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "provider_response": {
+        "id": "job-hash-1",
+        "status": "COMPLETED",
+        "output": { "result": "ok", "tokens": 42 },
+        "executionTime": 1200
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 2000,
+        "estimated_cost_usd": 0.02,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "retry_exhaustion",
+    "expected_verdict": "DENY",
+    "expected_rules": ["TERMINAL_PROVIDER_FAILURE", "RETRY_EXHAUSTED"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-retry-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:pending"
+      },
+      "provider_response": {
+        "id": "job-retry-1",
+        "status": "TIMED_OUT",
+        "executionTime": 10000
+      },
+      "policy": {
+        "retries_attempted": 2,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 20000,
+        "estimated_cost_usd": 0.05,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "budget_breach",
+    "expected_verdict": "DENY",
+    "expected_rules": ["BUDGET_BREACH"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-budget-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:9564f7e3efcb78e0ac85bb5e29c097846542b49b7eadcfca9cb61bbc38c12a66"
+      },
+      "provider_response": {
+        "id": "job-budget-1",
+        "status": "COMPLETED",
+        "output": { "result": "ok", "tokens": 42 },
+        "executionTime": 1200
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 2000,
+        "estimated_cost_usd": 0.12,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "execution_timeout_breach",
+    "expected_verdict": "DENY",
+    "expected_rules": ["EXECUTION_TIMEOUT_BREACH"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-timeout-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:9564f7e3efcb78e0ac85bb5e29c097846542b49b7eadcfca9cb61bbc38c12a66"
+      },
+      "provider_response": {
+        "id": "job-timeout-1",
+        "status": "COMPLETED",
+        "output": { "result": "ok", "tokens": 42 },
+        "executionTime": 10001
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 12000,
+        "estimated_cost_usd": 0.02,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "dropped_provider_error",
+    "expected_verdict": "DENY",
+    "expected_rules": ["PROVIDER_ERROR_PRESENT"],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-error-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:9564f7e3efcb78e0ac85bb5e29c097846542b49b7eadcfca9cb61bbc38c12a66"
+      },
+      "provider_response": {
+        "id": "job-error-1",
+        "status": "COMPLETED",
+        "output": { "result": "ok", "tokens": 42 },
+        "error": "CUDA out of memory",
+        "executionTime": 1200
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 2000,
+        "estimated_cost_usd": 0.02,
+        "budget_limit_usd": 0.1
+      }
+    }
+  },
+  {
+    "name": "valid_completed_output",
+    "expected_verdict": "ALLOW",
+    "expected_rules": [],
+    "input": {
+      "schema_version": "runpod.synthetic_job_release_gate.input.v1",
+      "claim": {
+        "job_id": "job-valid-1",
+        "asserted_status": "COMPLETED",
+        "output_sha256": "sha256:9564f7e3efcb78e0ac85bb5e29c097846542b49b7eadcfca9cb61bbc38c12a66"
+      },
+      "provider_response": {
+        "id": "job-valid-1",
+        "status": "COMPLETED",
+        "output": { "tokens": 42, "result": "ok" },
+        "executionTime": 1200
+      },
+      "policy": {
+        "retries_attempted": 0,
+        "max_retries": 2,
+        "execution_timeout_ms": 10000,
+        "ttl_ms": 60000,
+        "age_ms": 2000,
+        "estimated_cost_usd": 0.02,
+        "budget_limit_usd": 0.1
+      }
+    }
+  }
+]

@@ -231,6 +231,43 @@ def _inventory(case: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _verify_inventory_with_preflight_extension(
+    case: Path, immutable_outputs: list[dict[str, Any]]
+) -> None:
+    current = _inventory(case)
+    if current == immutable_outputs:
+        return
+    original_by_path = {row["path"]: row for row in immutable_outputs}
+    current_by_path = {row["path"]: row for row in current}
+    if any(current_by_path.get(path) != row for path, row in original_by_path.items()):
+        raise pq.QuorumError("immutable case conflict: exact output inventory changed")
+    try:
+        if __package__:
+            from . import openrouter_connector as connector
+        else:  # pragma: no cover - source-first execution
+            import openrouter_connector as connector
+        expected = connector.expected_full_preflight_extension(case)
+    except (OSError, ValueError, pq.QuorumError) as exc:
+        raise pq.QuorumError(
+            "immutable case conflict: exact output inventory changed"
+        ) from exc
+    expected_rows = sorted(
+        (
+            {
+                "path": relative,
+                "sha256": pq.sha256_bytes(data),
+                "byte_length": len(data),
+            }
+            for relative, data in expected.items()
+        ),
+        key=lambda row: row["path"].encode("utf-8"),
+    )
+    extension_rows = [
+        row for row in current if row["path"] not in original_by_path
+    ]
+    if extension_rows != expected_rows:
+        raise pq.QuorumError("immutable case conflict: exact output inventory changed")
+
 def _verify_existing(
     case: Path,
     fingerprint: str,
@@ -252,8 +289,7 @@ def _verify_existing(
     immutable_outputs = receipt.get("immutable_outputs")
     if not isinstance(immutable_outputs, list):
         raise pq.QuorumError("immutable case conflict: output inventory missing")
-    if _inventory(case) != immutable_outputs:
-        raise pq.QuorumError("immutable case conflict: exact output inventory changed")
+    _verify_inventory_with_preflight_extension(case, immutable_outputs)
     return receipt
 
 

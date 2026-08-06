@@ -1,0 +1,60 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-hold-high-impact-human-review",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-009",
+    "subject": "synthetic-endpoint-050",
+    "proposed_conclusion": "malicious",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-009",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/009",
+        "observed_at": "2026-08-05T17:00:00Z",
+        "statement": "Synthetic endpoint evidence supports malicious classification.",
+        "supports": ["malicious"],
+        "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      {
+        "evidence_id": "ev-network-009",
+        "source_type": "network",
+        "source_ref": "synthetic://network/event/009",
+        "observed_at": "2026-08-05T17:05:00Z",
+        "statement": "Synthetic network evidence supports malicious classification.",
+        "supports": ["malicious"],
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-009",
+        "at": "2026-08-05T17:15:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-edr-009", "ev-network-009"],
+        "detail": "Proposed a high-impact synthetic containment plan."
+      }
+    ],
+    "proposed_effects": [
+      {
+        "effect_id": "effect-009",
+        "action": "isolate_endpoint",
+        "target": "synthetic-endpoint-050",
+        "evidence_ids": ["ev-edr-009", "ev-network-009"],
+        "justification": "Synthetic containment proposal; the gate does not execute it."
+      }
+    ],
+    "authorizations": [
+      {
+        "authorization_id": "auth-009",
+        "action": "isolate_endpoint",
+        "target": "synthetic-endpoint-050",
+        "approved_by": "synthetic-human-reviewer",
+        "approved_at": "2026-08-05T17:30:00Z",
+        "expires_at": "2026-08-05T19:00:00Z"
+      }
+    ]
+  }
+}

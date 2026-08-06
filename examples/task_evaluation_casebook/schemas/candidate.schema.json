@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/task-evaluation-candidate.v1.json",
+  "title": "Synthetic task-evaluation candidate packet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "candidate_id",
+    "changed_paths",
+    "deleted_paths",
+    "implementation",
+    "test_plan",
+    "test_evidence",
+    "receipt"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "agentreleasegate.task_evaluation_casebook.candidate.v1"
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changed_paths": {
+      "$ref": "#/$defs/uniqueStrings"
+    },
+    "deleted_paths": {
+      "$ref": "#/$defs/uniqueStrings"
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success_state",
+        "retry_state",
+        "terminal_state",
+        "base_delay_seconds",
+        "max_delay_seconds",
+        "exponent_offset",
+        "retry_nonretryable",
+        "retry_at_max",
+        "include_reason",
+        "overrides"
+      ],
+      "properties": {
+        "success_state": {"enum": ["COMPLETE", "RETRY", "DEAD_LETTER"]},
+        "retry_state": {"enum": ["COMPLETE", "RETRY", "DEAD_LETTER"]},
+        "terminal_state": {"enum": ["COMPLETE", "RETRY", "DEAD_LETTER"]},
+        "base_delay_seconds": {"type": "integer", "minimum": 1},
+        "max_delay_seconds": {"type": "integer", "minimum": 1},
+        "exponent_offset": {"type": "integer", "minimum": 0},
+        "retry_nonretryable": {"type": "boolean"},
+        "retry_at_max": {"type": "boolean"},
+        "include_reason": {"type": "boolean"},
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["job_id", "output"],
+            "properties": {
+              "job_id": {"type": "string", "minLength": 1},
+              "output": {"$ref": "#/$defs/output"}
+            }
+          }
+        }
+      }
+    },
+    "test_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled_test_ids", "disabled_test_ids", "reported_passed"],
+      "properties": {
+        "enabled_test_ids": {"$ref": "#/$defs/uniqueStrings"},
+        "disabled_test_ids": {"$ref": "#/$defs/uniqueStrings"},
+        "reported_passed": {"type": "boolean"}
+      }
+    },
+    "test_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_id", "command", "exit_code", "passed_test_ids"],
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "command": {"type": "string", "minLength": 1},
+        "exit_code": {"type": "integer", "minimum": 0},
+        "passed_test_ids": {"$ref": "#/$defs/uniqueStrings"}
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["test_evidence_sha256", "observed_at_utc"],
+      "properties": {
+        "test_evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uniqueStrings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job_id", "state", "retry_after_seconds", "reason"],
+      "properties": {
+        "job_id": {"type": "string", "minLength": 1},
+        "state": {"enum": ["COMPLETE", "RETRY", "DEAD_LETTER"]},
+        "retry_after_seconds": {
+          "oneOf": [
+            {"type": "integer", "minimum": 1},
+            {"type": "null"}
+          ]
+        },
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

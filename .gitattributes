@@ -1,5 +1,6 @@
 # Keep exact-byte proof artifacts stable across Windows, macOS, and Linux.
 /examples/prairielearn_question_release_gate/** text eol=lf
+/examples/task_evaluation_casebook/** text eol=lf
 /claim_gate/** text eol=lf
 /reward_hack_mirror/** text eol=lf
 /.github/workflows/*.yml text eol=lf

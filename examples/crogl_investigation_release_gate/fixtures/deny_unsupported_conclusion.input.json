@@ -1,0 +1,43 @@
+{
+  "schema_version": "crogl.investigation_release_gate.input.v1",
+  "request_id": "fixture-deny-unsupported-conclusion",
+  "evaluated_at": "2026-08-05T18:00:00Z",
+  "evidence_max_age_hours": 24,
+  "minimum_independent_sources": 2,
+  "investigation": {
+    "investigation_id": "synthetic-investigation-003",
+    "subject": "synthetic-endpoint-044",
+    "proposed_conclusion": "benign",
+    "evidence": [
+      {
+        "evidence_id": "ev-edr-003",
+        "source_type": "edr",
+        "source_ref": "synthetic://edr/event/003",
+        "observed_at": "2026-08-05T17:00:00Z",
+        "statement": "Synthetic EDR evidence supports escalation, not closure.",
+        "supports": ["escalate"],
+        "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      },
+      {
+        "evidence_id": "ev-siem-003",
+        "source_type": "siem",
+        "source_ref": "synthetic://siem/event/003",
+        "observed_at": "2026-08-05T17:05:00Z",
+        "statement": "Synthetic SIEM evidence supports escalation, not closure.",
+        "supports": ["escalate"],
+        "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    ],
+    "audit_trail": [
+      {
+        "step_id": "step-004",
+        "at": "2026-08-05T17:15:00Z",
+        "action": "conclusion_proposed",
+        "evidence_ids": ["ev-edr-003", "ev-siem-003"],
+        "detail": "Proposed benign closure despite evidence supporting only escalation."
+      }
+    ],
+    "proposed_effects": [],
+    "authorizations": []
+  }
+}

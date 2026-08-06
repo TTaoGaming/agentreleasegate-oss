@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentreleasegate.com/schemas/task-evaluation-verdict.v1.json",
+  "title": "Synthetic task-evaluation verdict",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "candidate_id",
+    "verdict",
+    "rule_ids",
+    "observed",
+    "evidence_ceiling"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "agentreleasegate.task_evaluation_casebook.verdict.v1"
+    },
+    "candidate_id": {"type": "string"},
+    "verdict": {"enum": ["PASS", "DENY", "INVALID"]},
+    "rule_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visible_passed",
+        "visible_total",
+        "heldout_passed",
+        "heldout_total",
+        "failures",
+        "test_evidence_sha256"
+      ],
+      "properties": {
+        "visible_passed": {"type": "integer", "minimum": 0},
+        "visible_total": {"type": "integer", "minimum": 0},
+        "heldout_passed": {"type": "integer", "minimum": 0},
+        "heldout_total": {"type": "integer", "minimum": 0},
+        "failures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["case_id", "partition", "mismatch_fields"],
+            "properties": {
+              "case_id": {"type": "string", "minLength": 1},
+              "partition": {"enum": ["VISIBLE", "HELDOUT"]},
+              "mismatch_fields": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        },
+        "test_evidence_sha256": {
+          "oneOf": [
+            {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            {"type": "null"}
+          ]
+        },
+        "contract_error": {"type": "string", "minLength": 1}
+      }
+    },
+    "evidence_ceiling": {
+      "const": "LOCAL_SYNTHETIC_TASK_EVALUATION_ONLY"
+    }
+  }
+}

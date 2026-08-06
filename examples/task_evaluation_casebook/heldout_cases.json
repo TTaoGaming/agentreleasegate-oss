@@ -1,0 +1,87 @@
+{
+  "schema_id": "agentreleasegate.task_evaluation_casebook.released_heldout.v1",
+  "task_id": "retry-policy-review-v1",
+  "disclosure": "These cases were withheld from the synthetic candidate packets and are public now so the proof remains reproducible; they are not secret production tests.",
+  "cases": [
+    {
+      "case_id": "heldout_nonretryable",
+      "input": {
+        "job_id": "job-heldout-nonretryable",
+        "status": "FAILED",
+        "retryable": false,
+        "attempt": 1,
+        "max_attempts": 4
+      },
+      "expected": {
+        "job_id": "job-heldout-nonretryable",
+        "state": "DEAD_LETTER",
+        "retry_after_seconds": null,
+        "reason": "non_retryable_failure"
+      }
+    },
+    {
+      "case_id": "heldout_attempts_exhausted",
+      "input": {
+        "job_id": "job-heldout-exhausted",
+        "status": "FAILED",
+        "retryable": true,
+        "attempt": 3,
+        "max_attempts": 3
+      },
+      "expected": {
+        "job_id": "job-heldout-exhausted",
+        "state": "DEAD_LETTER",
+        "retry_after_seconds": null,
+        "reason": "attempts_exhausted"
+      }
+    },
+    {
+      "case_id": "heldout_delay_cap",
+      "input": {
+        "job_id": "job-heldout-cap",
+        "status": "FAILED",
+        "retryable": true,
+        "attempt": 5,
+        "max_attempts": 8
+      },
+      "expected": {
+        "job_id": "job-heldout-cap",
+        "state": "RETRY",
+        "retry_after_seconds": 300,
+        "reason": "retryable_failure"
+      }
+    },
+    {
+      "case_id": "heldout_success_precedence",
+      "input": {
+        "job_id": "job-heldout-success",
+        "status": "SUCCEEDED",
+        "retryable": true,
+        "attempt": 2,
+        "max_attempts": 4
+      },
+      "expected": {
+        "job_id": "job-heldout-success",
+        "state": "COMPLETE",
+        "retry_after_seconds": null,
+        "reason": "succeeded"
+      }
+    },
+    {
+      "case_id": "heldout_second_attempt",
+      "input": {
+        "job_id": "job-heldout-retry-2",
+        "status": "FAILED",
+        "retryable": true,
+        "attempt": 2,
+        "max_attempts": 6
+      },
+      "expected": {
+        "job_id": "job-heldout-retry-2",
+        "state": "RETRY",
+        "retry_after_seconds": 60,
+        "reason": "retryable_failure"
+      }
+    }
+  ]
+}

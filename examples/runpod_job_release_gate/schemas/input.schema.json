@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/runpod.synthetic_job_release_gate.input.v1.schema.json",
+  "title": "Synthetic Runpod job-completion claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "claim", "provider_response", "policy"],
+  "properties": {
+    "schema_version": {
+      "const": "runpod.synthetic_job_release_gate.input.v1"
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job_id", "asserted_status", "output_sha256"],
+      "properties": {
+        "job_id": { "type": "string" },
+        "asserted_status": { "const": "COMPLETED" },
+        "output_sha256": { "type": "string", "pattern": "^sha256:.+$" }
+      }
+    },
+    "provider_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "id": { "type": "string" },
+        "status": {
+          "enum": [
+            "IN_QUEUE",
+            "IN_PROGRESS",
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED",
+            "TIMED_OUT"
+          ]
+        },
+        "output": true,
+        "error": true,
+        "executionTime": { "type": "number", "minimum": 0 }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retries_attempted",
+        "max_retries",
+        "execution_timeout_ms",
+        "ttl_ms",
+        "age_ms",
+        "estimated_cost_usd",
+        "budget_limit_usd"
+      ],
+      "properties": {
+        "retries_attempted": { "type": "integer", "minimum": 0 },
+        "max_retries": { "type": "integer", "minimum": 0 },
+        "execution_timeout_ms": { "type": "number", "minimum": 0 },
+        "ttl_ms": { "type": "number", "minimum": 0 },
+        "age_ms": { "type": "number", "minimum": 0 },
+        "estimated_cost_usd": { "type": "number", "minimum": 0 },
+        "budget_limit_usd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

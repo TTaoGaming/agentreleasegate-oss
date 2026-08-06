@@ -174,14 +174,33 @@ def _project_artifact(case: Path, allowlist: Mapping[str, Any]) -> tuple[bytes, 
     return projection, omitted, pq.sha256_bytes(projection)
 
 
-def _request_body(case: Path, assignment_id: str, allowlist: Mapping[str, Any]) -> tuple[bytes, dict[str, Any]]:
+def _request_body(
+    case: Path, assignment_id: str, allowlist: Mapping[str, Any],
+    *, materialize_request: bool = True,
+) -> tuple[bytes, dict[str, Any]]:
     plan, assignment, route = _route(case, assignment_id)
     contract = pq._contract_from_assignment(assignment)
     allowed = {row["model_id"]: row for row in allowlist["models"]}
     if route["model_id"] not in allowed:
         raise DispatchError("model is not on the exact OpenRouter free allowlist")
-    rendered = pq.render_request(case_dir=case, assignment_id=assignment_id)
-    request_doc = pq._read_json(case / rendered["request_path"])
+    request_path = case / "requests" / f"{assignment_id}.json"
+    if not request_path.exists():
+        if not materialize_request:
+            raise DispatchError("frozen rendered request is missing")
+        rendered = pq.render_request(case_dir=case, assignment_id=assignment_id)
+        request_path = case / rendered["request_path"]
+    if request_path.is_symlink() or not request_path.is_file():
+        raise DispatchError("frozen rendered request is not a regular file")
+    request_doc = pq._read_json(request_path)
+    pq.verify_stamp(request_doc)
+    if (
+        request_doc.get("run_id") != plan["run_id"]
+        or request_doc.get("assignment") != assignment
+        or request_doc.get("assignment_sha256")
+        != pq._assignment_record(plan, assignment_id)["assignment_sha256"]
+        or request_doc.get("prompt", {}).get("sha256") != plan["bindings"]["prompt_sha256"]
+    ):
+        raise DispatchError("frozen rendered request binding mismatch")
     projection, omitted, projection_sha = _project_artifact(case, allowlist)
     omission_text = json.dumps(omitted, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     user_text = (
@@ -226,6 +245,7 @@ def _request_body(case: Path, assignment_id: str, allowlist: Mapping[str, Any]) 
         "stream": False,
         "transforms": [],
         "plugins": [{"id": "context-compression", "enabled": False}],
+        "reasoning": {"exclude": True},
         "temperature": 0,
         "max_tokens": int(allowlist["max_output_tokens"]),
         "provider": {
@@ -238,7 +258,7 @@ def _request_body(case: Path, assignment_id: str, allowlist: Mapping[str, Any]) 
         raise DispatchError("request exceeds fixed byte budget")
     details = {
         "model_id": route["model_id"],
-        "request_document_sha256": pq.sha256_file(case / rendered["request_path"]),
+        "request_document_sha256": pq.sha256_file(request_path),
         "prompt_sha256": plan["bindings"]["prompt_sha256"],
         "artifact_content_sha256": plan["bindings"]["artifact_content_sha256"],
         "projection_sha256": projection_sha,
@@ -249,18 +269,26 @@ def _request_body(case: Path, assignment_id: str, allowlist: Mapping[str, Any]) 
     return body_bytes, details
 
 
-def _preflight_one(case: Path, assignment_id: str, allowlist: Mapping[str, Any]) -> dict[str, Any]:
+def _build_preflight_one(
+    case: Path,
+    assignment_id: str,
+    allowlist: Mapping[str, Any],
+    account_pseudonym: str,
+) -> tuple[dict[str, Any], dict[str, bytes]]:
+    """Purely reconstruct one deterministic preflight extension."""
+
     plan, _assignment, route = _route(case, assignment_id)
-    body_bytes, details = _request_body(case, assignment_id, allowlist)
-    base = case / "dispatch"
-    request_path = base / "request_bodies" / f"{assignment_id}.json"
-    _write_once(request_path, body_bytes + b"\n")
+    body_bytes, details = _request_body(
+        case, assignment_id, allowlist, materialize_request=False
+    )
+    request_relative = f"dispatch/request_bodies/{assignment_id}.json"
+    preflight_relative = f"dispatch/preflights/{assignment_id}.json"
     preflight_body = {
         "schema_id": "gen134.proof_quorum.openrouter_preflight.v1",
         "run_id": plan["run_id"],
         "assignment_id": assignment_id,
         "endpoint": ENDPOINT,
-        "account_pseudonym": _account_pseudonym(allowlist),
+        "account_pseudonym": account_pseudonym,
         "model_id": route["model_id"],
         "artifact_content_sha256": details["artifact_content_sha256"],
         "prompt_sha256": details["prompt_sha256"],
@@ -275,19 +303,102 @@ def _preflight_one(case: Path, assignment_id: str, allowlist: Mapping[str, Any])
         "data_classification_required": "PUBLIC",
         "stamp_label": pq.STAMP_LABEL,
     }
-    preflight_path = base / "preflights" / f"{assignment_id}.json"
-    _write_stamped_once(preflight_path, preflight_body)
-    return {
+    preflight_bytes = pq.canonical_json_bytes(pq.stamp_document(preflight_body)) + b"\n"
+    row = {
         "assignment_id": assignment_id,
         "model_id": route["model_id"],
-        "preflight_path": preflight_path.relative_to(case).as_posix(),
-        "preflight_file_sha256": pq.sha256_file(preflight_path),
-        "request_body_path": request_path.relative_to(case).as_posix(),
+        "preflight_path": preflight_relative,
+        "preflight_file_sha256": pq.sha256_bytes(preflight_bytes),
+        "request_body_path": request_relative,
         "request_body_sha256": pq.sha256_bytes(body_bytes),
-        "child_nonce": pq.sha256_bytes((assignment_id + pq.sha256_bytes(body_bytes)).encode("utf-8"))[:32],
+        "child_nonce": pq.sha256_bytes(
+            (assignment_id + pq.sha256_bytes(body_bytes)).encode("utf-8")
+        )[:32],
         "omitted_files": details["omitted_files"],
     }
+    return row, {
+        request_relative: body_bytes + b"\n",
+        preflight_relative: preflight_bytes,
+    }
 
+
+def _class_authorization_template(
+    rows: list[dict[str, Any]], account_pseudonym: str
+) -> dict[str, Any]:
+    return {
+        "schema_id": "gen134.proof_quorum.openrouter_dispatch_authorization.v1",
+        "authorization_id": "REPLACE_WITH_AUTHORIZATION_ID",
+        "operator_id": "REPLACE_WITH_OPERATOR_ID",
+        "source_thread_id": "REPLACE_WITH_SOURCE_THREAD_ID",
+        "source_directive_sha256": "REPLACE_WITH_64_LOWERCASE_HEX_SHA256",
+        "authorized_at_utc": "REPLACE_WITH_UTC_TIMESTAMP_ENDING_Z",
+        "not_before_utc": "REPLACE_WITH_UTC_TIMESTAMP_ENDING_Z",
+        "expires_at_utc": "REPLACE_WITH_UTC_TIMESTAMP_ENDING_Z",
+        "endpoint": ENDPOINT,
+        "account_pseudonym": account_pseudonym,
+        "max_total_posts": len(rows),
+        "max_posts_per_assignment": 1,
+        "retry_budget": 0,
+        "max_cost_usd": 0,
+        "data_classification": "PUBLIC",
+        "attestation": "I_AUTHORIZE_THE_BOUND_ZERO_COST_OPENROUTER_CLASS",
+        "children": [
+            {
+                key: row[key]
+                for key in (
+                    "assignment_id", "model_id", "preflight_file_sha256",
+                    "request_body_sha256", "child_nonce",
+                )
+            }
+            for row in rows
+        ],
+        "cryptographic_signature": None,
+    }
+
+
+def expected_full_preflight_extension(case_dir: Path | str) -> dict[str, bytes]:
+    """Recompute the only post-prepare extension accepted by the verifier."""
+
+    case = pq._require_case(case_dir)
+    template_path = case / "dispatch" / "CLASS_AUTHORIZATION_TEMPLATE.json"
+    if template_path.is_symlink() or not template_path.is_file():
+        raise DispatchError("complete class authorization template is missing")
+    observed_template = pq._read_json(template_path)
+    account_pseudonym = observed_template.get("account_pseudonym")
+    if not isinstance(account_pseudonym, str) or not v2.KEY.fullmatch(account_pseudonym):
+        raise DispatchError("class template account pseudonym is invalid")
+    allowlist = _load_allowlist()
+    manifest = v2._transport_manifest(case)
+    assignment_ids = [
+        row["assignment_id"]
+        for row in manifest["routes"]
+        if row["transport_kind"] == "OPENROUTER_GATEWAY"
+    ]
+    if len(assignment_ids) != 6:
+        raise DispatchError("exact six-assignment OpenRouter extension required")
+    rows: list[dict[str, Any]] = []
+    expected: dict[str, bytes] = {}
+    for assignment_id in assignment_ids:
+        row, files = _build_preflight_one(
+            case, assignment_id, allowlist, account_pseudonym
+        )
+        rows.append(row)
+        expected.update(files)
+    template = _class_authorization_template(rows, account_pseudonym)
+    expected["dispatch/CLASS_AUTHORIZATION_TEMPLATE.json"] = (
+        json.dumps(template, ensure_ascii=False, indent=2).encode("utf-8") + b"\n"
+    )
+    return expected
+
+
+def _preflight_one(case: Path, assignment_id: str, allowlist: Mapping[str, Any]) -> dict[str, Any]:
+    account_pseudonym = _account_pseudonym(allowlist)
+    row, files = _build_preflight_one(
+        case, assignment_id, allowlist, account_pseudonym
+    )
+    for relative, data in files.items():
+        _write_once(case / relative, data)
+    return row
 
 def _authorization_path(case: Path, value: Path | str) -> Path:
     raw = Path(value)
@@ -373,26 +484,7 @@ def preflight(
     if not assignment_ids or len(assignment_ids) > 6:
         raise DispatchError("preflight requires one to six OpenRouter assignments")
     rows = [_preflight_one(case, assignment_id, allowlist) for assignment_id in assignment_ids]
-    template = {
-        "schema_id": "gen134.proof_quorum.openrouter_dispatch_authorization.v1",
-        "authorization_id": "REPLACE_WITH_AUTHORIZATION_ID",
-        "operator_id": "REPLACE_WITH_OPERATOR_ID",
-        "source_thread_id": "REPLACE_WITH_SOURCE_THREAD_ID",
-        "source_directive_sha256": "REPLACE_WITH_64_LOWERCASE_HEX_SHA256",
-        "authorized_at_utc": "REPLACE_WITH_UTC_TIMESTAMP_ENDING_Z",
-        "not_before_utc": "REPLACE_WITH_UTC_TIMESTAMP_ENDING_Z",
-        "expires_at_utc": "REPLACE_WITH_UTC_TIMESTAMP_ENDING_Z",
-        "endpoint": ENDPOINT,
-        "account_pseudonym": _account_pseudonym(allowlist),
-        "max_total_posts": len(rows),
-        "max_posts_per_assignment": 1,
-        "retry_budget": 0,
-        "max_cost_usd": 0,
-        "data_classification": "PUBLIC",
-        "attestation": "I_AUTHORIZE_THE_BOUND_ZERO_COST_OPENROUTER_CLASS",
-        "children": [{key: row[key] for key in ("assignment_id", "model_id", "preflight_file_sha256", "request_body_sha256", "child_nonce")} for row in rows],
-        "cryptographic_signature": None,
-    }
+    template = _class_authorization_template(rows, _account_pseudonym(allowlist))
     template_path = (
         case / "dispatch" / "CLASS_AUTHORIZATION_TEMPLATE.json"
         if assignment_id is None
@@ -599,8 +691,9 @@ def _response_fields(
         if isinstance(row, dict) and row.get("selected") is True
     ]
     selected_count = len(selected)
-    if selected_count != 1 or selected[0].get("model") != requested_model:
-        raise DispatchError("router did not report exactly one exact-model selected endpoint")
+    selected_model = selected[0].get("model") if selected_count == 1 else None
+    if selected_count != 1 or not isinstance(selected_model, str) or not selected_model:
+        raise DispatchError("router did not report exactly one named selected endpoint")
     pipeline = metadata.get("pipeline", [])
     if not isinstance(pipeline, list):
         raise DispatchError("router pipeline metadata is malformed")
@@ -627,6 +720,11 @@ def _response_fields(
     if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
         raise DispatchError("gateway response must contain exactly one choice")
     message = choices[0].get("message")
+    if isinstance(message, dict):
+        for reasoning_key in ("reasoning", "reasoning_content", "reasoning_details"):
+            reasoning_value = message.get(reasoning_key)
+            if reasoning_value not in (None, "", []):
+                raise DispatchError("gateway exposed forbidden chain-of-thought material")
     content = message.get("content") if isinstance(message, dict) else None
     if not isinstance(content, str):
         raise DispatchError("gateway response content is not a string")
@@ -753,12 +851,12 @@ def _process_observed_response(
     observed_at = _utc_now()
     return_id = f"return-openrouter-{pq.sha256_bytes((assignment_id + response_sha).encode('utf-8'))[:24]}"
     raw_http_path = case / "dispatch" / "raw_http" / f"{return_id}.json"
-    _write_once(raw_http_path, raw)
     fields = _response_fields(
         raw=raw, status=status, headers=response_headers,
         requested_model=route["model_id"],
         review_contract_version=str(plan.get("review_contract", {}).get("version", "v1")),
     )
+    _write_once(raw_http_path, raw)
     _claim_generation_id(
         authorization=authorization,
         assignment_id=assignment_id,
@@ -941,7 +1039,7 @@ def dispatch_one(
                 "http_reason": reason,
                 "response_headers": _sanitized_response_headers(response_headers),
                 "raw_http_body_path": raw_pointer,
-                "raw_http_body_sha256": response_sha if raw_pointer else None,
+                "raw_http_body_sha256": response_sha,
                 "request_body_sha256": pq.sha256_bytes(request_bytes),
                 "error": safe_error[:1000],
                 "posts_attempted": 1,
