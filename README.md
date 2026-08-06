@@ -52,7 +52,11 @@ existing open-source tool-using execution/evaluation substrate is
 [Inspect AI](https://inspect.aisi.org.uk/); that adapter is roadmap work, not a
 shipped v0.1 claim.
 
-Role-specific candidate work samples:
+Candidate work samples:
+
+- [Task Evaluation Casebook](examples/task_evaluation_casebook/) is an
+  employer-neutral retry-policy review with strict JSON I/O, a valid reference,
+  six seeded failure modes, held-out replay, and an exact receipt.
 
 - [`examples/prairielearn_question_release_gate/`](examples/prairielearn_question_release_gate/)
   has deterministic Python and Node checks plus seven negative fixtures, but

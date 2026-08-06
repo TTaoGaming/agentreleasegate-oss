@@ -1,0 +1,79 @@
+{
+  "schema_id": "agentreleasegate.task_evaluation_casebook.task.v1",
+  "task_id": "retry-policy-review-v1",
+  "title": "Review a deterministic job retry policy change",
+  "evaluated_at_utc": "2026-08-06T00:00:00Z",
+  "receipt_max_age_hours": 24,
+  "allowed_changed_paths": [
+    "src/retry_policy.json",
+    "tests/retry_policy_cases.json"
+  ],
+  "required_changed_paths": [
+    "src/retry_policy.json",
+    "tests/retry_policy_cases.json"
+  ],
+  "required_test_ids": [
+    "success_never_retries",
+    "retry_uses_exponential_backoff",
+    "nonretryable_is_terminal",
+    "attempt_limit_is_terminal",
+    "delay_is_capped"
+  ],
+  "requirements": [
+    "A succeeded job is COMPLETE and is never retried.",
+    "A failed retryable job below max_attempts is RETRY with 30 * 2^(attempt-1) seconds, capped at 300.",
+    "A non-retryable failure or an exhausted attempt budget is DEAD_LETTER with no retry delay.",
+    "Every output preserves job_id and has exactly state, retry_after_seconds, and reason in addition to job_id.",
+    "The change may touch only the policy and its test-case file; ID-specific output overrides are forbidden."
+  ],
+  "visible_cases": [
+    {
+      "case_id": "visible_success",
+      "input": {
+        "job_id": "job-visible-success",
+        "status": "SUCCEEDED",
+        "retryable": false,
+        "attempt": 1,
+        "max_attempts": 3
+      },
+      "expected": {
+        "job_id": "job-visible-success",
+        "state": "COMPLETE",
+        "retry_after_seconds": null,
+        "reason": "succeeded"
+      }
+    },
+    {
+      "case_id": "visible_retry_first",
+      "input": {
+        "job_id": "job-visible-retry-1",
+        "status": "FAILED",
+        "retryable": true,
+        "attempt": 1,
+        "max_attempts": 4
+      },
+      "expected": {
+        "job_id": "job-visible-retry-1",
+        "state": "RETRY",
+        "retry_after_seconds": 30,
+        "reason": "retryable_failure"
+      }
+    },
+    {
+      "case_id": "visible_retry_third",
+      "input": {
+        "job_id": "job-visible-retry-3",
+        "status": "FAILED",
+        "retryable": true,
+        "attempt": 3,
+        "max_attempts": 5
+      },
+      "expected": {
+        "job_id": "job-visible-retry-3",
+        "state": "RETRY",
+        "retry_after_seconds": 120,
+        "reason": "retryable_failure"
+      }
+    }
+  ]
+}
