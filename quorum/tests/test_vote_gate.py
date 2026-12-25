@@ -16,17 +16,15 @@ import test_core
 from test_core import pq
 
 
-_Helpers = test_core.ProofQuorumCoreTests
-
-
 class _VoteCase(unittest.TestCase):
-    # Borrow the case builders without re-running the tests of the other class.
-    setUp = _Helpers.setUp
-    tearDown = _Helpers.tearDown
-    _routes = _Helpers._routes
-    _plan = _Helpers._plan
-    _finding = _Helpers._finding
-    _return = _Helpers._return
+    # Borrow the case builders. Binding the other class to a module-level name
+    # would make unittest collect and run its tests a second time.
+    setUp = test_core.ProofQuorumCoreTests.setUp
+    tearDown = test_core.ProofQuorumCoreTests.tearDown
+    _routes = test_core.ProofQuorumCoreTests._routes
+    _plan = test_core.ProofQuorumCoreTests._plan
+    _finding = test_core.ProofQuorumCoreTests._finding
+    _return = test_core.ProofQuorumCoreTests._return
 
     identity_mode = "HARNESS_OBSERVED"
 
@@ -59,6 +57,11 @@ class _VoteCase(unittest.TestCase):
 
 
 class VoteGateTests(_VoteCase):
+    def test_a_lone_pass_is_held_for_want_of_reviewers(self) -> None:
+        gates = self._vote("PASS")
+        self.assertEqual("HOLD", gates["diversity"]["status"])
+        self.assertEqual("HOLD", gates["quality"]["status"])
+
     def test_one_block_among_passes_fails_quality(self) -> None:
         gates = self._vote(*["PASS"] * 7, "BLOCK")
         self.assertEqual("FAIL", gates["quality"]["status"])
@@ -103,6 +106,11 @@ class VoteGateWithStrictCoverageTests(_VoteCase):
     def test_unanimous_block_fails_quality(self) -> None:
         gates = self._vote(*["BLOCK"] * 8)
         self.assertEqual("FAIL", gates["quality"]["status"])
+
+    def test_one_reviewer_short_of_coverage_holds_quality(self) -> None:
+        gates = self._vote(*["PASS"] * 7)
+        self.assertEqual("HOLD", gates["diversity"]["status"])
+        self.assertEqual("HOLD", gates["quality"]["status"])
 
     def test_one_revision_among_passes_holds_quality(self) -> None:
         gates = self._vote(*["PASS"] * 7, "REVISE")
